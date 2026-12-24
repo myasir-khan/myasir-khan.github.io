@@ -3,6 +3,7 @@ import '@fontsource-variable/geist-mono';
 import './styles.css';
 import { cssView, initHero } from './hero/ui';
 import { initContact } from './contact';
+import { initDiagrams } from './diagrams';
 
 const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,11 +19,9 @@ toggle.addEventListener('click', () => {
   syncToggle();
 });
 
-/* ---------- nav: solid after the hero, active link per section ---------- */
+/* ---------- nav: active link per section ---------- */
 const nav = document.querySelector('.nav')!;
-const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 24);
-requestAnimationFrame(onScroll); // reading scrollY during startup would force a layout
-window.addEventListener('scroll', onScroll, { passive: true });
+const bar = document.querySelector<HTMLElement>('.progress');
 const links = new Map<string, HTMLAnchorElement>();
 document.querySelectorAll<HTMLAnchorElement>('.nav__links a').forEach(a => links.set(a.hash.slice(1), a));
 const sectionObs = new IntersectionObserver(entries => {
@@ -34,39 +33,56 @@ const sectionObs = new IntersectionObserver(entries => {
 }, { rootMargin: '-45% 0px -50% 0px' });
 document.querySelectorAll('main > section[id]').forEach(s => sectionObs.observe(s));
 
-/* ---------- reveal on scroll ---------- */
+/* ---------- entrance motion ---------- */
 if (!reduced && 'IntersectionObserver' in window) {
   const revealObs = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); revealObs.unobserve(e.target); }
   }, { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.reveal').forEach((el, i) => {
-    (el as HTMLElement).style.setProperty('--rd', `${(i % 4) * 70}ms`);
+  // Siblings that enter together are staggered; the delay restarts in every group.
+  const order = new Map<Element, number>();
+  document.querySelectorAll<HTMLElement>('.reveal').forEach(el => {
+    const p = el.parentElement!;
+    const k = order.get(p) ?? 0;
+    order.set(p, k + 1);
+    el.style.setProperty('--rd', `${Math.min(k, 6) * 80}ms`);
     revealObs.observe(el);
   });
 } else {
   document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-in'));
 }
 
-/* ---------- 3D tilt cards (mouse only, never with reduced motion) ---------- */
+/* ---------- numbers count up once, when first seen ---------- */
+if (!reduced) {
+  const countObs = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) {
+      countObs.unobserve(e.target);
+      const el = e.target as HTMLElement;
+      const final = el.textContent!;
+      const to = parseFloat(el.dataset.count!);
+      const dec = String(el.dataset.count).includes('.') ? 1 : 0;
+      const suffix = final.replace(/^[\d.,]+/, '');
+      const t0 = performance.now(), dur = 1400;
+      el.setAttribute('aria-label', final); // screen readers get the final value at once
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - t, 4);
+        el.textContent = (to * k).toFixed(dec) + suffix;
+        if (t < 1) requestAnimationFrame(tick); else { el.textContent = final; el.removeAttribute('aria-label'); }
+      };
+      requestAnimationFrame(tick);
+    }
+  }, { threshold: 0.6 });
+  document.querySelectorAll<HTMLElement>('[data-count]').forEach(el => countObs.observe(el));
+}
+
+/* ---------- magnetic buttons (mouse only) ---------- */
 if (finePointer && !reduced) {
-  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach(card => {
-    let raf = 0;
-    card.addEventListener('pointermove', e => {
-      const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        card.style.setProperty('--rx', `${(0.5 - py) * 8}deg`);
-        card.style.setProperty('--ry', `${(px - 0.5) * 10}deg`);
-        card.style.setProperty('--mx', `${px * 100}%`);
-        card.style.setProperty('--my', `${py * 100}%`);
-      });
+  document.querySelectorAll<HTMLElement>('.btn--main, .btn--glass').forEach(btn => {
+    btn.addEventListener('pointermove', e => {
+      const r = btn.getBoundingClientRect();
+      btn.style.setProperty('--mx-btn', `${((e.clientX - r.left) / r.width - 0.5) * 8}px`);
+      btn.style.setProperty('--my-btn', `${((e.clientY - r.top) / r.height - 0.5) * 6}px`);
     });
-    card.addEventListener('pointerleave', () => {
-      cancelAnimationFrame(raf);
-      card.style.setProperty('--rx', '0deg');
-      card.style.setProperty('--ry', '0deg');
-    });
+    btn.addEventListener('pointerleave', () => { btn.style.removeProperty('--mx-btn'); btn.style.removeProperty('--my-btn'); });
   });
 }
 
@@ -74,10 +90,10 @@ if (finePointer && !reduced) {
 const dialog = document.getElementById('projectDialog') as HTMLDialogElement;
 const pdContent = document.getElementById('pdContent')!;
 let opener: HTMLElement | null = null;
-document.querySelectorAll<HTMLButtonElement>('.pcard__open').forEach(btn => {
+document.querySelectorAll<HTMLButtonElement>('.show__open').forEach(btn => {
   btn.addEventListener('click', () => {
     const tpl = document.getElementById(btn.dataset.detail!) as HTMLTemplateElement;
-    const card = btn.closest<HTMLElement>('.pcard')!;
+    const card = btn.closest<HTMLElement>('.show')!;
     pdContent.replaceChildren(tpl.content.cloneNode(true));
     pdContent.querySelector('.pd__name')?.setAttribute('id', 'pdTitle');
     dialog.style.setProperty('--c', card.style.getPropertyValue('--c'));
@@ -89,12 +105,45 @@ document.getElementById('pdClose')!.addEventListener('click', () => dialog.close
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); // click on backdrop
 dialog.addEventListener('close', () => opener?.focus());
 
-/* ---------- contact ---------- */
+/* ---------- contact + diagrams ---------- */
 initContact();
+initDiagrams(reduced);
 
 /* ---------- hero: CSS stack now, WebGL when the browser is ready ---------- */
 const hero = document.getElementById('top')!;
 const heroUI = initHero(hero);
+const copy = hero.querySelector<HTMLElement>('.hero__copy')!;
+const next = hero.querySelector<HTMLElement>('.hero__next')!;
+
+/* ---------- scroll: nav state, progress bar, and the hero's scroll scene ----------
+   The hero is taller than the screen and its inner pin sticks; progress through that
+   extra height (0 → 1) takes the stack apart. Layout is read only on resize. */
+let heroTop = 0, heroRun = 1, docRun = 1, ticking = false, lastE = -1;
+const measure = () => {
+  const pin = hero.querySelector<HTMLElement>('.hero__pin')!;
+  heroTop = hero.offsetTop;
+  heroRun = Math.max(1, hero.offsetHeight - pin.offsetHeight);
+  docRun = Math.max(1, root.scrollHeight - innerHeight);
+};
+const ease = (t: number) => t * t * (3 - 2 * t);
+function onScroll() {
+  ticking = false;
+  const y = window.scrollY;
+  nav.classList.toggle('is-scrolled', y > 24);
+  if (bar) bar.style.transform = `scaleX(${Math.min(1, y / docRun).toFixed(4)})`;
+  if (reduced) return;
+  const e = ease(Math.min(1, Math.max(0, (y - heroTop) / heroRun)));
+  if (Math.abs(e - lastE) < 0.001) return;
+  lastE = e;
+  hero.style.setProperty('--e', e.toFixed(4));
+  hero.classList.toggle('is-past', e > 0.3);
+  heroUI.setProgress(e);
+}
+const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+requestAnimationFrame(() => { measure(); onScroll(); }); // reading layout during startup would force a layout
+addEventListener('scroll', queue, { passive: true });
+addEventListener('resize', () => { measure(); queue(); });
+addEventListener('load', () => { measure(); queue(); });
 
 /** WebGL with a real GPU. Software renderers (no GPU) get the CSS stack: they cannot animate this smoothly. */
 function webglOK() {
@@ -110,8 +159,6 @@ function webglOK() {
 }
 const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-// Creating a WebGL context starts the GPU process (hundreds of ms on a phone), so even the
-// capability check waits for the visitor's first interaction.
 if (!saveData) {
   const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 2000 }) : setTimeout(cb, 600));
   const load = () => idle(async () => {
@@ -124,7 +171,9 @@ if (!saveData) {
         reduced,
         onPick: id => heroUI.pick(id),
         onHover: id => heroUI.hover(id),
-        avoid: document.querySelector<HTMLElement>('.hero__copy') ?? undefined,
+        // labels keep clear of whichever hero text is showing
+        avoid: () => (hero.classList.contains('is-past') ? next : copy),
+        onReady: () => { heroUI.useView(view); hero.classList.add('is-gl'); },
         onSlow: () => {
           // Too slow on this device: go back to the CSS-3D stack, keeping the current state.
           view.destroy();
@@ -133,19 +182,14 @@ if (!saveData) {
           heroUI.useView(cssView(hero));
         },
       });
-      heroUI.useView(view);
-      hero.classList.add('is-gl');
     } catch (err) {
       console.warn('3D view unavailable, keeping the CSS stack.', err);
       hero.dataset.glError = String((err as Error)?.stack ?? err).slice(0, 400);
       hero.classList.add('no-gl');
     }
   });
-  // The animated CSS-3D stack paints immediately. WebGL (Three.js parse, shader compile, render
-  // loop) costs seconds of main-thread time on a mid-range phone, so it starts on the visitor's
-  // first interaction instead of competing with page load. On desktop any mouse move triggers it.
-  const events = ['pointermove', 'pointerdown', 'touchstart', 'scroll', 'wheel', 'keydown'] as const;
   let started = false;
+  const events = ['pointermove', 'pointerdown', 'touchstart', 'scroll', 'wheel', 'keydown'] as const;
   const begin = () => {
     if (started) return;
     started = true;
@@ -153,6 +197,13 @@ if (!saveData) {
     if (!webglOK()) { hero.classList.add('no-gl'); return; }
     if (document.readyState === 'complete') load(); else addEventListener('load', load, { once: true });
   };
+  // Desktops with a mouse get the WebGL stack as soon as the page has loaded. On phones,
+  // WebGL (Three.js parse, shader compile) costs seconds of main-thread time, so it waits
+  // for the first touch or scroll; the CSS-3D stack is already on screen until then.
+  if (window.matchMedia('(pointer: fine) and (min-width: 900px)').matches) {
+    const auto = () => setTimeout(begin, 4000); // fallback for a visitor who has not moved the mouse yet
+    if (document.readyState === 'complete') auto(); else addEventListener('load', auto, { once: true });
+  }
   events.forEach(ev => addEventListener(ev, begin, { passive: true }));
 } else {
   hero.classList.add('no-gl');

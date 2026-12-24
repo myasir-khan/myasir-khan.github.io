@@ -8,6 +8,8 @@ export interface HeroView {
   focus(id: LayerId | null): void;
   flow(id: LayerId | null): void;
   hover(id: LayerId | null): void;
+  /** Scroll-scene progress, 0 (stack together) to 1 (taken apart). */
+  scroll?(e: number): void;
 }
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
@@ -40,6 +42,7 @@ export function initHero(hero: HTMLElement) {
   let view: HeroView = cssView(hero);
   let focused: LayerId | null = null;
   let lastTrigger: HTMLElement | null = null;
+  let progress = 0, openedAt = 0;
 
   /* ---------- labels ---------- */
   const paintLabels = (active: LayerId | null, hov: LayerId | null = null) => {
@@ -109,20 +112,23 @@ export function initHero(hero: HTMLElement) {
   function focusLayer(id: LayerId) {
     if (flowActive) stopFlow(false);
     focused = id;
+    openedAt = progress;
     hero.classList.add('is-focused');
     openPanel(layerById(id));
     paintLabels(id);
     view.focus(id);
   }
-  function backToOverview() {
+  function backToOverview(restoreFocus = true) {
     if (!focused) return;
+    const inside = panel.contains(document.activeElement);
     const was = focused;
     focused = null;
     hero.classList.remove('is-focused');
     closePanel();
     paintLabels(null);
     view.focus(null);
-    (lastTrigger ?? labels.get(was))?.focus({ preventScroll: true });
+    // Keep keyboard focus somewhere sensible when the panel it was in goes away.
+    if (restoreFocus || inside) (lastTrigger ?? labels.get(was))?.focus({ preventScroll: true });
   }
 
   /* ---------- diSearch walkthrough ---------- */
@@ -176,6 +182,7 @@ export function initHero(hero: HTMLElement) {
   function startFlow() {
     if (focused) { focused = null; hero.classList.remove('is-focused'); closePanel(); view.focus(null); }
     flowActive = true; playing = true;
+    openedAt = progress;
     hero.classList.add('is-flow');
     flowCard.hidden = false;
     go(0);
@@ -185,11 +192,15 @@ export function initHero(hero: HTMLElement) {
     if (!flowActive) return;
     flowActive = false;
     if (timer) clearTimeout(timer);
+    const inside = flowCard.contains(document.activeElement);
     flowCard.hidden = true;
     hero.classList.remove('is-flow');
     paintLabels(null);
     view.flow(null);
-    if (restoreFocus) flowBtn.focus({ preventScroll: true });
+    if (restoreFocus || inside) {
+      if (hero.classList.contains('is-past')) labels.get('frontend')?.focus({ preventScroll: true });
+      else flowBtn.focus({ preventScroll: true });
+    }
   }
   flowBtn.addEventListener('click', startFlow);
   $('#flowClose', flowCard).addEventListener('click', () => stopFlow());
@@ -214,10 +225,19 @@ export function initHero(hero: HTMLElement) {
     /** Swap in the WebGL view once it is ready, carrying the current state across. */
     useView(next: HeroView) {
       view = next;
+      view.scroll?.(progress);
       if (focused) view.focus(focused);
       if (flowActive) view.flow(DISEARCH_FLOW[flowStep].layer);
     },
     pick: (id: LayerId) => { lastTrigger = labels.get(id) ?? null; focusLayer(id); },
+    /** Scroll progress from main.ts. Scrolling well away from an open layer or walkthrough closes it. */
+    setProgress(e: number) {
+      progress = e;
+      if ((focused || flowActive) && Math.abs(e - openedAt) > 0.12) {
+        if (flowActive) stopFlow(false); else backToOverview(false);
+      }
+      view.scroll?.(e);
+    },
     hover,
   };
 }

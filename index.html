@@ -53,6 +53,7 @@
 
   <!-- ============ NAV ============ -->
   <header class="nav">
+    <i class="progress" aria-hidden="true"></i>
     <div class="nav__inner">
       <a class="nav__brand" href="#top"><span class="nav__mark" aria-hidden="true">YK</span><span class="nav__name">Yasir Khan</span></a>
       <nav aria-label="Primary">
@@ -76,53 +77,67 @@
   </header>
 
   <main>
-    <!-- ============ HERO / SKILLS MAP ============ -->
+    <!-- ============ HERO / SKILLS MAP ============
+         The section is taller than the screen; its inner "pin" sticks while you scroll,
+         and scroll progress takes the stack apart (see main.ts → scroll scene). -->
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <!-- CSS-3D stack: shown instantly, and kept when WebGL is unavailable -->
-      <div class="fstack" aria-hidden="true">
-        <div class="fstack__world">
-          <div class="fslab" data-layer="cloud"    style="--c:#FBBF24;--i:0"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-          <div class="fslab" data-layer="ai"       style="--c:#F472B6;--i:1"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-          <div class="fslab" data-layer="data"     style="--c:#34D399;--i:2"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-          <div class="fslab" data-layer="backend"  style="--c:#A78BFA;--i:3"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-          <div class="fslab" data-layer="frontend" style="--c:#38BDF8;--i:4"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-          <i class="fstack__spine"></i>
+      <div class="hero__pin">
+        <!-- CSS-3D stack: shown instantly, and kept when WebGL is unavailable -->
+        <div class="fstack" aria-hidden="true">
+          <div class="fstack__world">
+            <div class="fslab" data-layer="cloud"    style="--c:#FBBF24;--i:0"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="fslab" data-layer="ai"       style="--c:#F472B6;--i:1"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="fslab" data-layer="data"     style="--c:#34D399;--i:2"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="fslab" data-layer="backend"  style="--c:#A78BFA;--i:3"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="fslab" data-layer="frontend" style="--c:#38BDF8;--i:4"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <i class="fstack__spine"></i>
+          </div>
+          <i class="fstack__floor"></i>
         </div>
-      </div>
-      <div class="hero__stage" id="stage"></div>
+        <div class="hero__stage" id="stage"></div>
 
-      <div class="hero__labels" id="labels" role="group" aria-label="My stack in five layers. Choose a layer to see its skills and projects.">
-        <button class="lbl" type="button" data-layer="frontend" style="--c:#38BDF8;--i:0"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Frontend</span><span class="lbl__count">7 skills</span></button>
-        <button class="lbl" type="button" data-layer="backend"  style="--c:#A78BFA;--i:1"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Backend</span><span class="lbl__count">7 skills</span></button>
-        <button class="lbl" type="button" data-layer="data"     style="--c:#34D399;--i:2"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Data</span><span class="lbl__count">6 skills</span></button>
-        <button class="lbl" type="button" data-layer="ai"       style="--c:#F472B6;--i:3"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">AI / LLM</span><span class="lbl__count">8 skills</span></button>
-        <button class="lbl" type="button" data-layer="cloud"    style="--c:#FBBF24;--i:4"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Cloud / DevOps</span><span class="lbl__count">6 skills</span></button>
-      </div>
-
-      <div class="hero__copy">
-        <p class="avail"><i aria-hidden="true"></i>Open to remote work and relocation <span aria-hidden="true">·</span> Immediate joiner</p>
-        <h1 id="hero-title">Yasir Khan</h1>
-        <p class="hero__role">Senior Software Engineer <span>(Full Stack, Cloud &amp; AI)</span></p>
-        <p class="hero__lede">6+ years shipping production SaaS and AI platforms for enterprise, US government and UN clients. This is my stack. Pick a layer to see what I've built with it.</p>
-        <div class="hero__cta">
-          <button class="btn btn--main" type="button" id="flowBtn">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l11 7-11 7z"/></svg>
-            Watch a diSearch request
-          </button>
-          <a class="btn btn--glass" href="#projects">See projects</a>
+        <div class="hero__labels" id="labels" role="group" aria-label="My stack in five layers. Choose a layer to see its skills and projects.">
+          <button class="lbl" type="button" data-layer="frontend" style="--c:#38BDF8;--i:0"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Frontend</span><span class="lbl__count">7 skills</span></button>
+          <button class="lbl" type="button" data-layer="backend"  style="--c:#A78BFA;--i:1"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Backend</span><span class="lbl__count">7 skills</span></button>
+          <button class="lbl" type="button" data-layer="data"     style="--c:#34D399;--i:2"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Data</span><span class="lbl__count">6 skills</span></button>
+          <button class="lbl" type="button" data-layer="ai"       style="--c:#F472B6;--i:3"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">AI / LLM</span><span class="lbl__count">8 skills</span></button>
+          <button class="lbl" type="button" data-layer="cloud"    style="--c:#FBBF24;--i:4"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Cloud / DevOps</span><span class="lbl__count">6 skills</span></button>
         </div>
-        <p class="hero__hint"><span class="hint-gl">Drag to rotate · </span>select a layer to dive in</p>
-      </div>
 
-      <aside class="panel" id="panel" hidden aria-label="Layer details">
-        <div class="panel__head">
-          <button class="panel__back" type="button" id="panelBack">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> All layers
-          </button>
+        <div class="hero__copy">
+          <p class="avail"><i aria-hidden="true"></i>Open to remote work and relocation <span aria-hidden="true">·</span> Immediate joiner</p>
+          <h1 id="hero-title">Yasir Khan</h1>
+          <p class="hero__role">Senior Software Engineer <span>(Full Stack, Cloud &amp; AI)</span></p>
+          <p class="hero__lede">6+ years shipping production SaaS and AI platforms for enterprise, US government and UN clients. This is my stack. Pick a layer to see what I've built with it.</p>
+          <div class="hero__cta">
+            <button class="btn btn--main" type="button" id="flowBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l11 7-11 7z"/></svg>
+              Watch a diSearch request
+            </button>
+            <a class="btn btn--glass" href="#projects">See projects</a>
+          </div>
+          <p class="hero__hint"><span class="hint-gl">Drag to rotate · </span>select a layer to dive in</p>
         </div>
-        <div class="panel__body" id="panelBody"></div>
-      </aside>
-      <section class="flow" id="flow" hidden aria-label="diSearch request walkthrough"></section>
+
+        <!-- Second beat of the scroll scene: shown once the stack has come apart -->
+        <div class="hero__next" aria-hidden="true">
+          <p class="hero__next-k">The stack, taken apart</p>
+          <p class="hero__next-t">Five layers. I've shipped production work <em>in every one of them.</em></p>
+          <p class="hero__next-s">Select any layer to see the skills and products behind it.</p>
+        </div>
+
+        <p class="hero__cue" aria-hidden="true"><span>Scroll</span><i></i></p>
+
+        <aside class="panel" id="panel" hidden aria-label="Layer details">
+          <div class="panel__head">
+            <button class="panel__back" type="button" id="panelBack">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> All layers
+            </button>
+          </div>
+          <div class="panel__body" id="panelBody"></div>
+        </aside>
+        <section class="flow" id="flow" hidden aria-label="diSearch request walkthrough"></section>
+      </div>
 
       <!-- The same skills as plain text, for search engines and screen readers -->
       <div class="sr-only">
@@ -137,58 +152,98 @@
 
     <!-- ============ ABOUT ============ -->
     <section class="section about" id="about" aria-labelledby="about-title">
-      <div class="wrap about__grid">
-        <div class="about__aside reveal">
-          <!-- Portrait slot: replace the initials with <img src="/portrait.webp" alt="Yasir Khan" width="480" height="560"> -->
-          <figure class="portrait slab" style="--c:#A78BFA">
-            <span class="portrait__initials" aria-hidden="true">YK</span>
-            <figcaption class="sr-only">Portrait placeholder</figcaption>
-          </figure>
-          <ul class="facts">
-            <li><span>Availability</span>Immediate joiner</li>
-            <li><span>Work</span>Open to remote work and relocation</li>
-            <li><span>Languages</span>English (professional), Urdu (native)</li>
-          </ul>
-        </div>
-        <div class="about__main">
-          <p class="eyebrow reveal">About</p>
-          <h2 class="title reveal" id="about-title">I build across the whole stack, <em>from interface to infrastructure.</em></h2>
+      <div class="wrap">
+        <p class="eyebrow reveal"><span class="eyebrow__n">01</span>About</p>
+        <h2 class="display reveal" id="about-title">I build across the whole stack, <em>from interface to infrastructure.</em></h2>
+
+        <div class="about__grid">
+          <div class="about__who reveal">
+            <!-- Portrait slot: replace the initials with
+                 <img src="/portrait.webp" alt="Yasir Khan" width="320" height="320"> -->
+            <figure class="avatar">
+              <span class="avatar__initials" aria-hidden="true">YK</span>
+              <figcaption class="sr-only">Portrait placeholder</figcaption>
+            </figure>
+            <ul class="facts">
+              <li><span>Availability</span>Immediate joiner</li>
+              <li><span>Work</span>Open to remote work and relocation</li>
+              <li><span>Languages</span>English (professional), Urdu (native)</li>
+            </ul>
+          </div>
           <div class="prose reveal">
-            <p>I'm a Senior Software Engineer with 6+ years of experience building production SaaS and AI-powered platforms with React, Next.js, Node.js, TypeScript and Python, on GCP and AWS.</p>
+            <p class="prose__lead">I'm a Senior Software Engineer with 6+ years of experience building production SaaS and AI-powered platforms with React, Next.js, Node.js, TypeScript and Python, on GCP and AWS.</p>
             <p>At Aretec Inc I was tech lead within a 20-member cross-functional team spanning frontend, backend and DevOps, reporting directly to the founder. I owned technical direction, code reviews and delivery planning, and we shipped four production AI SaaS products used by enterprise, US government and UN clients (WFP, WHO).</p>
             <p>Today I build LLM-powered AI agents and the backend services around them for a mobility-sector client in Italy, owning requirements, architecture, development and deployment.</p>
           </div>
-          <ul class="stats reveal" aria-label="Highlights">
-            <li class="slab" style="--c:#38BDF8"><strong>6+</strong><span>years in production engineering</span></li>
-            <li class="slab" style="--c:#F472B6"><strong>4</strong><span>production AI SaaS products shipped</span></li>
-            <li class="slab" style="--c:#34D399"><strong>60%</strong><span>lower average API response time</span></li>
-            <li class="slab" style="--c:#FBBF24"><strong>2h → 20m</strong><span>deployment time with CI/CD</span></li>
-            <li class="slab" style="--c:#A78BFA"><strong>99.9%</strong><span>uptime SLA on GCP and Kubernetes</span></li>
-            <li class="slab" style="--c:#38BDF8"><strong>100+</strong><span>third-party APIs connected through my API gateways</span></li>
-          </ul>
         </div>
+
+        <ul class="bento" aria-label="Highlights">
+          <li class="tile tile--years reveal" style="--c:#38BDF8">
+            <strong class="tile__num" data-count="6">6+</strong>
+            <span class="tile__label">years in production engineering</span>
+            <div class="years" aria-hidden="true">
+              <i style="--c:#38BDF8;--w:3"></i><i style="--c:#34D399;--w:1"></i><i style="--c:#A78BFA;--w:3.1"></i><i style="--c:#F472B6;--w:.8"></i>
+            </div>
+            <div class="years__k" aria-hidden="true"><span>2019</span><span>Now</span></div>
+          </li>
+          <li class="tile reveal" style="--c:#F472B6">
+            <strong class="tile__num" data-count="4">4</strong>
+            <span class="tile__label">production AI SaaS products shipped</span>
+            <ul class="tile__chips" aria-hidden="true"><li>diSearch</li><li>PensDown</li><li>Context</li><li>EvalAI</li></ul>
+          </li>
+          <li class="tile reveal" style="--c:#34D399">
+            <strong class="tile__num" data-count="60">60%</strong>
+            <span class="tile__label">lower average API response time</span>
+            <div class="meter" aria-hidden="true"><i class="meter__was"></i><i class="meter__now" style="--v:.4"></i></div>
+          </li>
+          <li class="tile tile--wide reveal" style="--c:#FBBF24">
+            <strong class="tile__num">2h <span aria-hidden="true">→</span><span class="sr-only">to</span> 20m</strong>
+            <span class="tile__label">deployment time with CI/CD (Jenkins, GitHub Actions)</span>
+            <div class="deploy" aria-hidden="true">
+              <div><span>Before</span><i style="--v:1"></i></div>
+              <div><span>After</span><i style="--v:.167"></i></div>
+            </div>
+          </li>
+          <li class="tile reveal" style="--c:#A78BFA">
+            <strong class="tile__num" data-count="99.9">99.9%</strong>
+            <span class="tile__label">uptime SLA on GCP and Kubernetes</span>
+            <div class="uptime" aria-hidden="true"></div>
+          </li>
+          <li class="tile reveal" style="--c:#38BDF8">
+            <strong class="tile__num" data-count="100">100+</strong>
+            <span class="tile__label">third-party APIs connected through my API gateways</span>
+            <div class="apis" aria-hidden="true"></div>
+          </li>
+        </ul>
       </div>
     </section>
 
     <!-- ============ PROJECTS ============ -->
-    <section class="section" id="projects" aria-labelledby="projects-title">
+    <section class="section projects" id="projects" aria-labelledby="projects-title">
       <div class="wrap">
-        <header class="section__head">
-          <p class="eyebrow reveal">Projects</p>
-          <h2 class="title reveal" id="projects-title">Products I helped ship <em>to real users.</em></h2>
-          <p class="section__lede reveal">Production work for Aretec Inc and freelance clients. Open any card for the problem, my role, the stack and the outcome.</p>
+        <header class="section__head section__head--split">
+          <div>
+            <p class="eyebrow reveal"><span class="eyebrow__n">02</span>Projects</p>
+            <h2 class="display reveal" id="projects-title">Products I helped ship <em>to real users.</em></h2>
+          </div>
+          <p class="section__lede reveal">Production work for Aretec Inc and freelance clients. Each diagram is a simplified view of the architecture, drawn from my own role on the product.</p>
         </header>
 
-        <div class="pgrid">
-          <article class="pcard reveal" style="--c:#F472B6" data-tilt>
-            <div class="pcard__body">
-              <p class="pcard__where">Aretec Inc · Flagship</p>
-              <h3 class="pcard__name">diSearch</h3>
-              <p class="pcard__kind">AI enterprise search platform</p>
-              <p class="pcard__sum">LLMs, RAG pipelines and governed search over proprietary structured and unstructured data. Published on Google Cloud Marketplace.</p>
-              <ul class="tags"><li>RAG</li><li>LLMs</li><li>RBAC</li><li>SSO</li><li>GCP</li></ul>
-              <button class="pcard__open" type="button" data-detail="d-disearch">View details <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="showcase">
+          <article class="show show--feature" style="--c:#F472B6">
+            <div class="show__text">
+              <div class="show__title"><span class="show__idx" data-n="01" aria-hidden="true"></span>
+              <p class="show__where reveal">Aretec Inc · Flagship</p>
+              <h3 class="show__name reveal">diSearch</h3>
+              <p class="show__kind reveal">AI enterprise search platform</p></div>
+              <div class="show__more"><p class="show__sum reveal">LLMs, RAG pipelines and governed search over proprietary structured and unstructured data. Published on Google Cloud Marketplace.</p>
+              <ul class="tags reveal"><li>RAG</li><li>LLMs</li><li>RBAC</li><li>SSO</li><li>GCP</li></ul>
+              <button class="show__open reveal" type="button" data-detail="d-disearch">Problem, role and outcome <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
             </div>
+            <figure class="dg reveal" data-diagram="disearch">
+              <div class="dg__canvas" role="img" aria-label="diSearch architecture: a signed-in user asks a question in the React app; the API gateway applies RBAC data domains; governed search retrieves permitted enterprise data; a RAG pipeline grounds the LLM; data provenance links the answer to its sources. Runs on Google Cloud."></div>
+              <figcaption>Simplified architecture</figcaption>
+            </figure>
             <template id="d-disearch">
               <p class="pd__where">Aretec Inc</p><h2 class="pd__name">diSearch</h2><p class="pd__kind">AI enterprise search platform</p>
               <dl class="pd__grid">
@@ -200,15 +255,20 @@
             </template>
           </article>
 
-          <article class="pcard reveal" style="--c:#A78BFA" data-tilt>
-            <div class="pcard__body">
-              <p class="pcard__where">Aretec Inc</p>
-              <h3 class="pcard__name">PensDown</h3>
-              <p class="pcard__kind">AI document generation platform</p>
-              <p class="pcard__sum">OpenAI LLMs for outlines, solicitation breakdowns and first drafts of proposals, contracts and SOPs, with real-time collaboration.</p>
-              <ul class="tags"><li>OpenAI API</li><li>Collaborative editing</li><li>Approval workflows</li></ul>
-              <button class="pcard__open" type="button" data-detail="d-pensdown">View details <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <article class="show" style="--c:#A78BFA">
+            <div class="show__text">
+              <div class="show__title"><span class="show__idx" data-n="02" aria-hidden="true"></span>
+              <p class="show__where reveal">Aretec Inc</p>
+              <h3 class="show__name reveal">PensDown</h3>
+              <p class="show__kind reveal">AI document generation platform</p></div>
+              <div class="show__more"><p class="show__sum reveal">OpenAI LLMs for outlines, solicitation breakdowns and first drafts of proposals, contracts and SOPs, with real-time collaboration.</p>
+              <ul class="tags reveal"><li>OpenAI API</li><li>Collaborative editing</li><li>Approval workflows</li></ul>
+              <button class="show__open reveal" type="button" data-detail="d-pensdown">Problem, role and outcome <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
             </div>
+            <figure class="dg reveal" data-diagram="pensdown">
+              <div class="dg__canvas" role="img" aria-label="PensDown architecture: a solicitation is broken down and outlined by OpenAI LLMs, which write a first draft; the team edits it together in real time, then it passes multi-user review and approval to become the final proposal, contract or SOP."></div>
+              <figcaption>Simplified architecture</figcaption>
+            </figure>
             <template id="d-pensdown">
               <p class="pd__where">Aretec Inc</p><h2 class="pd__name">PensDown</h2><p class="pd__kind">AI document generation platform</p>
               <dl class="pd__grid">
@@ -220,15 +280,20 @@
             </template>
           </article>
 
-          <article class="pcard reveal" style="--c:#34D399" data-tilt>
-            <div class="pcard__body">
-              <p class="pcard__where">Aretec Inc</p>
-              <h3 class="pcard__name">Context</h3>
-              <p class="pcard__kind">Multi-modal AI extraction platform</p>
-              <p class="pcard__sum">OCR, classification and structured extraction from video, documents, images and speech, on a multi-tenant SaaS.</p>
-              <ul class="tags"><li>Document AI</li><li>Vision AI</li><li>Video AI</li><li>MongoDB</li><li>PostgreSQL</li></ul>
-              <button class="pcard__open" type="button" data-detail="d-context">View details <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <article class="show" style="--c:#34D399">
+            <div class="show__text">
+              <div class="show__title"><span class="show__idx" data-n="03" aria-hidden="true"></span>
+              <p class="show__where reveal">Aretec Inc</p>
+              <h3 class="show__name reveal">Context</h3>
+              <p class="show__kind reveal">Multi-modal AI extraction platform</p></div>
+              <div class="show__more"><p class="show__sum reveal">OCR, classification and structured extraction from video, documents, images and speech, on a multi-tenant SaaS.</p>
+              <ul class="tags reveal"><li>Document AI</li><li>Vision AI</li><li>Video AI</li><li>MongoDB</li><li>PostgreSQL</li></ul>
+              <button class="show__open reveal" type="button" data-detail="d-context">Problem, role and outcome <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
             </div>
+            <figure class="dg reveal" data-diagram="context">
+              <div class="dg__canvas" role="img" aria-label="Context architecture: video, documents, images and speech go to Google Video AI, Document AI, Vision AI and Speech-to-Text for OCR, classification and structured extraction, stored in MongoDB and PostgreSQL behind a multi-tenant SaaS with RBAC and audit logging."></div>
+              <figcaption>Simplified architecture</figcaption>
+            </figure>
             <template id="d-context">
               <p class="pd__where">Aretec Inc</p><h2 class="pd__name">Context</h2><p class="pd__kind">Multi-modal AI extraction platform</p>
               <dl class="pd__grid">
@@ -240,15 +305,20 @@
             </template>
           </article>
 
-          <article class="pcard reveal" style="--c:#FBBF24" data-tilt>
-            <div class="pcard__body">
-              <p class="pcard__where">Aretec Inc · US federal</p>
-              <h3 class="pcard__name">EvalAI</h3>
-              <p class="pcard__kind">Proposal evaluation platform</p>
-              <p class="pcard__sum">Compliance-driven evaluation for US federal agencies, with weighted scoring rubrics and multi-stage approvals.</p>
-              <ul class="tags"><li>Scoring rubrics</li><li>Approval workflows</li><li>Audit trail</li></ul>
-              <button class="pcard__open" type="button" data-detail="d-evalai">View details <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <article class="show" style="--c:#FBBF24">
+            <div class="show__text">
+              <div class="show__title"><span class="show__idx" data-n="04" aria-hidden="true"></span>
+              <p class="show__where reveal">Aretec Inc · US federal</p>
+              <h3 class="show__name reveal">EvalAI</h3>
+              <p class="show__kind reveal">Proposal evaluation platform</p></div>
+              <div class="show__more"><p class="show__sum reveal">Compliance-driven evaluation for US federal agencies, with weighted scoring rubrics and multi-stage approvals.</p>
+              <ul class="tags reveal"><li>Scoring rubrics</li><li>Approval workflows</li><li>Audit trail</li></ul>
+              <button class="show__open reveal" type="button" data-detail="d-evalai">Problem, role and outcome <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
             </div>
+            <figure class="dg reveal" data-diagram="evalai">
+              <div class="dg__canvas" role="img" aria-label="EvalAI architecture: proposals go through document comparison and weighted scoring rubrics, then multi-stage approval workflows; every decision is written to an audit log that feeds audit-trail reports for US federal agencies."></div>
+              <figcaption>Simplified architecture</figcaption>
+            </figure>
             <template id="d-evalai">
               <p class="pd__where">Aretec Inc</p><h2 class="pd__name">EvalAI</h2><p class="pd__kind">Proposal evaluation platform</p>
               <dl class="pd__grid">
@@ -260,15 +330,20 @@
             </template>
           </article>
 
-          <article class="pcard reveal" style="--c:#38BDF8" data-tilt>
-            <div class="pcard__body">
-              <p class="pcard__where">Aretec Inc · UN World Food Programme</p>
-              <h3 class="pcard__name">WFP evidence retrieval</h3>
-              <p class="pcard__kind">NLP evaluation-synthesis application</p>
-              <p class="pcard__sum">Evidence retrieval and evaluation synthesis for the WFP evaluation office, built with UN end users.</p>
-              <ul class="tags"><li>NLP</li><li>Evidence retrieval</li><li>UN users</li></ul>
-              <button class="pcard__open" type="button" data-detail="d-wfp">View details <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <article class="show" style="--c:#38BDF8">
+            <div class="show__text">
+              <div class="show__title"><span class="show__idx" data-n="05" aria-hidden="true"></span>
+              <p class="show__where reveal">Aretec Inc · UN World Food Programme</p>
+              <h3 class="show__name reveal">WFP evidence retrieval</h3>
+              <p class="show__kind reveal">NLP evaluation-synthesis application</p></div>
+              <div class="show__more"><p class="show__sum reveal">Evidence retrieval and evaluation synthesis for the WFP evaluation office, built with UN end users.</p>
+              <ul class="tags reveal"><li>NLP</li><li>Evidence retrieval</li><li>UN users</li></ul>
+              <button class="show__open reveal" type="button" data-detail="d-wfp">Problem, role and outcome <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
             </div>
+            <figure class="dg reveal" data-diagram="wfp">
+              <div class="dg__canvas" role="img" aria-label="WFP evidence retrieval: evaluation reports from the WFP evaluation office are searched with NLP evidence retrieval, findings are synthesised across evaluations, and WFP and WHO users work with the results through the pilot phase."></div>
+              <figcaption>Simplified architecture</figcaption>
+            </figure>
             <template id="d-wfp">
               <p class="pd__where">Aretec Inc · UN World Food Programme</p><h2 class="pd__name">WFP evidence retrieval</h2><p class="pd__kind">NLP evaluation-synthesis application</p>
               <dl class="pd__grid">
@@ -280,15 +355,20 @@
             </template>
           </article>
 
-          <article class="pcard reveal" style="--c:#F472B6" data-tilt>
-            <div class="pcard__body">
-              <p class="pcard__where">Freelance · Upwork</p>
-              <h3 class="pcard__name">Jakmet AI</h3>
-              <p class="pcard__kind">LLM file-chat application</p>
-              <p class="pcard__sum">Multi-tenant app for chatting with files, with RBAC and Stripe subscription billing, on Google Cloud Run.</p>
-              <ul class="tags"><li>React</li><li>TypeScript</li><li>Node.js</li><li>Stripe</li><li>Cloud Run</li></ul>
-              <button class="pcard__open" type="button" data-detail="d-jakmet">View details <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <article class="show" style="--c:#F472B6">
+            <div class="show__text">
+              <div class="show__title"><span class="show__idx" data-n="06" aria-hidden="true"></span>
+              <p class="show__where reveal">Freelance · Upwork</p>
+              <h3 class="show__name reveal">Jakmet AI</h3>
+              <p class="show__kind reveal">LLM file-chat application</p></div>
+              <div class="show__more"><p class="show__sum reveal">Multi-tenant app for chatting with files, with RBAC and Stripe subscription billing, on Google Cloud Run.</p>
+              <ul class="tags reveal"><li>React</li><li>TypeScript</li><li>Node.js</li><li>Stripe</li><li>Cloud Run</li></ul>
+              <button class="show__open reveal" type="button" data-detail="d-jakmet">Problem, role and outcome <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
             </div>
+            <figure class="dg reveal" data-diagram="jakmet">
+              <div class="dg__canvas" role="img" aria-label="Jakmet AI architecture: teams on a multi-tenant React and TypeScript app call a Node.js API with RBAC, which handles Stripe subscriptions and LLM chat over uploaded files. It runs in Docker on Google Cloud Run."></div>
+              <figcaption>Simplified architecture</figcaption>
+            </figure>
             <template id="d-jakmet">
               <p class="pd__where">Freelance · Upwork</p><h2 class="pd__name">Jakmet AI</h2><p class="pd__kind">LLM file-chat application</p>
               <dl class="pd__grid">
@@ -304,173 +384,177 @@
     </section>
 
     <!-- ============ INDEPENDENT PROJECTS ============ -->
-    <section class="section section--tight" id="independent" aria-labelledby="indie-title">
+    <section class="section section--tight independent" id="independent" aria-labelledby="indie-title">
       <div class="wrap">
-        <header class="section__head">
-          <p class="eyebrow reveal">Independent projects</p>
-          <h2 class="title reveal" id="indie-title">Things I build <em>on my own time.</em></h2>
+        <header class="section__head section__head--split">
+          <div>
+            <p class="eyebrow reveal"><span class="eyebrow__n">03</span>Independent projects</p>
+            <h2 class="display display--md reveal" id="indie-title">Things I build <em>on my own time.</em></h2>
+          </div>
           <p class="section__lede reveal">Original projects outside client work, where I try ideas across the stack.</p>
         </header>
-        <ul class="igrid">
-          <li class="icard reveal" style="--c:#FBBF24" data-tilt><h3>NeuralOps</h3><p class="icard__kind">AI infrastructure monitor</p><p>Real-time infrastructure observability with ML-based anomaly detection: monitors Kubernetes clusters, triggers incident alerts and predicts resource bottlenecks before they cause downtime.</p><ul class="tags"><li>Kubernetes</li><li>Prometheus</li><li>Grafana</li><li>AWS</li><li>TypeScript</li></ul></li>
-          <li class="icard reveal" style="--c:#A78BFA" data-tilt><h3>VaultGuard</h3><p class="icard__kind">Zero-trust identity and access</p><p>Identity and access management on a zero-trust model: continuous verification, micro-segmentation, behavioural analytics and threat detection across multiple clouds.</p><ul class="tags"><li>Zero trust</li><li>JWT / RBAC</li><li>OWASP</li><li>AWS</li><li>TypeScript</li></ul></li>
-          <li class="icard reveal" style="--c:#38BDF8" data-tilt><h3>MERN Microservices Kit</h3><p class="icard__kind">Production starter kit</p><p>A MERN microservices boilerplate with Docker, Kubernetes, GitHub Actions CI/CD, JWT auth, RBAC and Terraform infrastructure as code.</p><ul class="tags"><li>MongoDB</li><li>Express</li><li>React</li><li>Node.js</li><li>Docker</li><li>Terraform</li></ul></li>
-          <li class="icard reveal" style="--c:#34D399" data-tilt><h3>InsightPulse</h3><p class="icard__kind">Analytics engine</p><p>High-throughput product analytics: real-time user behaviour, funnel conversion and engagement tracking for SaaS products.</p><ul class="tags"><li>Elasticsearch</li><li>Kafka</li><li>Redis</li><li>BigQuery</li><li>TypeScript</li></ul></li>
-          <li class="icard reveal" style="--c:#F472B6" data-tilt><h3>ComplianceIQ</h3><p class="icard__kind">LLM compliance documents</p><p>Ingests regulation PDFs, extracts requirements, maps them to an organisation's policies and flags gaps using LLMs.</p><ul class="tags"><li>LLM APIs</li><li>PDF parsing</li><li>Policy mapping</li><li>GCP</li><li>Python</li></ul></li>
-          <li class="icard reveal" style="--c:#38BDF8" data-tilt><h3>NewsForge</h3><p class="icard__kind">News platform</p><p>A Next.js news platform built on the Guardian API.</p><ul class="tags"><li>Next.js</li><li>Guardian API</li></ul></li>
-          <li class="icard reveal" style="--c:#A78BFA" data-tilt><h3>EmojiCrypt</h3><p class="icard__kind">Text encryption</p><p>AES-256-GCM text encryption with emoji encoding, so secret messages travel as emoji.</p><ul class="tags"><li>Next.js</li><li>Firebase</li><li>AES-256-GCM</li></ul></li>
-        </ul>
+        <ol class="index">
+          <li class="irow reveal" style="--c:#FBBF24"><span class="irow__n" aria-hidden="true">01</span><div class="irow__head"><h3>NeuralOps</h3><p class="irow__kind">AI infrastructure monitor</p></div><p class="irow__desc">Real-time infrastructure observability with ML-based anomaly detection: monitors Kubernetes clusters, triggers incident alerts and predicts resource bottlenecks before they cause downtime.</p><ul class="tags"><li>Kubernetes</li><li>Prometheus</li><li>Grafana</li><li>AWS</li><li>TypeScript</li></ul></li>
+          <li class="irow reveal" style="--c:#A78BFA"><span class="irow__n" aria-hidden="true">02</span><div class="irow__head"><h3>VaultGuard</h3><p class="irow__kind">Zero-trust identity and access</p></div><p class="irow__desc">Identity and access management on a zero-trust model: continuous verification, micro-segmentation, behavioural analytics and threat detection across multiple clouds.</p><ul class="tags"><li>Zero trust</li><li>JWT / RBAC</li><li>OWASP</li><li>AWS</li><li>TypeScript</li></ul></li>
+          <li class="irow reveal" style="--c:#38BDF8"><span class="irow__n" aria-hidden="true">03</span><div class="irow__head"><h3>MERN Microservices Kit</h3><p class="irow__kind">Production starter kit</p></div><p class="irow__desc">A MERN microservices boilerplate with Docker, Kubernetes, GitHub Actions CI/CD, JWT auth, RBAC and Terraform infrastructure as code.</p><ul class="tags"><li>MongoDB</li><li>Express</li><li>React</li><li>Node.js</li><li>Docker</li><li>Terraform</li></ul></li>
+          <li class="irow reveal" style="--c:#34D399"><span class="irow__n" aria-hidden="true">04</span><div class="irow__head"><h3>InsightPulse</h3><p class="irow__kind">Analytics engine</p></div><p class="irow__desc">High-throughput product analytics: real-time user behaviour, funnel conversion and engagement tracking for SaaS products.</p><ul class="tags"><li>Elasticsearch</li><li>Kafka</li><li>Redis</li><li>BigQuery</li><li>TypeScript</li></ul></li>
+          <li class="irow reveal" style="--c:#F472B6"><span class="irow__n" aria-hidden="true">05</span><div class="irow__head"><h3>ComplianceIQ</h3><p class="irow__kind">LLM compliance documents</p></div><p class="irow__desc">Ingests regulation PDFs, extracts requirements, maps them to an organisation's policies and flags gaps using LLMs.</p><ul class="tags"><li>LLM APIs</li><li>PDF parsing</li><li>Policy mapping</li><li>GCP</li><li>Python</li></ul></li>
+          <li class="irow reveal" style="--c:#38BDF8"><span class="irow__n" aria-hidden="true">06</span><div class="irow__head"><h3>NewsForge</h3><p class="irow__kind">News platform</p></div><p class="irow__desc">A Next.js news platform built on the Guardian API.</p><ul class="tags"><li>Next.js</li><li>Guardian API</li></ul></li>
+          <li class="irow reveal" style="--c:#A78BFA"><span class="irow__n" aria-hidden="true">07</span><div class="irow__head"><h3>EmojiCrypt</h3><p class="irow__kind">Text encryption</p></div><p class="irow__desc">AES-256-GCM text encryption with emoji encoding, so secret messages travel as emoji.</p><ul class="tags"><li>Next.js</li><li>Firebase</li><li>AES-256-GCM</li></ul></li>
+        </ol>
       </div>
     </section>
 
     <!-- ============ EXPERIENCE ============ -->
-    <section class="section" id="experience" aria-labelledby="exp-title">
-      <div class="wrap">
-        <header class="section__head">
-          <p class="eyebrow reveal">Experience</p>
-          <h2 class="title reveal" id="exp-title">6+ years of remote, <em>production engineering.</em></h2>
+    <section class="section experience" id="experience" aria-labelledby="exp-title">
+      <div class="wrap exp">
+        <header class="exp__head">
+          <p class="eyebrow reveal"><span class="eyebrow__n">04</span>Experience</p>
+          <h2 class="display display--md reveal" id="exp-title">6+ years of remote, <em>production engineering.</em></h2>
+          <p class="section__lede reveal">From developer to tech lead, working remotely with clients in the USA and Italy.</p>
+          <ol class="exp__years reveal" aria-hidden="true">
+            <li style="--c:#F472B6">2026</li><li style="--c:#A78BFA">2023</li><li style="--c:#34D399">2022</li><li style="--c:#38BDF8">2019</li>
+          </ol>
         </header>
-        <ol class="timeline">
-          <li class="titem reveal" style="--c:#F472B6">
-            <div class="titem__when"><time datetime="2026-03">Mar 2026</time> – Present</div>
-            <div class="titem__card slab">
-              <h3>Senior Software Engineer <span>(Full Stack, Cloud &amp; AI)</span></h3>
-              <p class="titem__org">Private client, mobility sector (Italy) · Remote, freelance</p>
-              <ul>
-                <li>Building LLM-powered AI agents and agent workflows using Python, Node.js, TypeScript and LLM APIs on GCP.</li>
-                <li>Developing the backend services and APIs that connect the agents to the client's systems and data, with infrastructure provisioned in Terraform.</li>
-                <li>Working directly with client stakeholders, owning requirements, architecture, development and deployment.</li>
-              </ul>
-            </div>
+        <ol class="roles">
+          <li class="role reveal" style="--c:#F472B6">
+            <div class="role__when"><span class="role__now">Now</span><time datetime="2026-03">Mar 2026</time> – Present</div>
+            <h3>Senior Software Engineer <span>(Full Stack, Cloud &amp; AI)</span></h3>
+            <p class="role__org">Private client, mobility sector (Italy) · Remote, freelance</p>
+            <ul>
+              <li>Building LLM-powered AI agents and agent workflows using Python, Node.js, TypeScript and LLM APIs on GCP.</li>
+              <li>Developing the backend services and APIs that connect the agents to the client's systems and data, with infrastructure provisioned in Terraform.</li>
+              <li>Working directly with client stakeholders, owning requirements, architecture, development and deployment.</li>
+            </ul>
           </li>
-          <li class="titem reveal" style="--c:#A78BFA">
-            <div class="titem__when"><time datetime="2023-01">Jan 2023</time> – <time datetime="2026-02">Feb 2026</time></div>
-            <div class="titem__card slab">
-              <h3>Senior Full Stack &amp; DevOps Engineer</h3>
-              <p class="titem__org">Aretec Inc, USA · Remote</p>
-              <ul>
-                <li>Tech lead within a 20-member cross-functional team (frontend, backend, DevOps), reporting directly to the founder; owned technical direction, code reviews and delivery planning.</li>
-                <li>Shipped 4 production AI SaaS products: diSearch, PensDown, Context and EvalAI.</li>
-                <li>Architected the migration to React and Node.js microservices, improving platform scalability by 40%.</li>
-                <li>Designed REST/GraphQL API gateways connecting internal microservices with 100+ third-party APIs (Google Cloud, OpenAI, Stripe, SSO providers).</li>
-                <li>Optimised PostgreSQL queries and REST API layers, reducing average API response time by 60%.</li>
-                <li>Built CI/CD pipelines with Jenkins and GitHub Actions, cutting deployment time by 80% (2 hours to 20 minutes).</li>
-                <li>Operated production workloads on GCP with Docker and Kubernetes at a 99.9% uptime SLA.</li>
-                <li>Built an NLP evidence-retrieval application for the UN World Food Programme, working with WFP and WHO users through the pilot.</li>
-              </ul>
-            </div>
+          <li class="role role--major reveal" style="--c:#A78BFA">
+            <div class="role__when"><time datetime="2023-01">Jan 2023</time> – <time datetime="2026-02">Feb 2026</time></div>
+            <h3>Senior Full Stack &amp; DevOps Engineer</h3>
+            <p class="role__org">Aretec Inc, USA · Remote</p>
+            <ul>
+              <li><strong>Tech lead within a 20-member cross-functional team</strong> (frontend, backend, DevOps), reporting directly to the founder; owned technical direction, code reviews and delivery planning.</li>
+              <li>Shipped <strong>4 production AI SaaS products</strong>: diSearch, PensDown, Context and EvalAI.</li>
+              <li>Architected the migration to React and Node.js microservices, improving platform scalability by <strong>40%</strong>.</li>
+              <li>Designed REST/GraphQL API gateways connecting internal microservices with <strong>100+ third-party APIs</strong> (Google Cloud, OpenAI, Stripe, SSO providers).</li>
+              <li>Optimised PostgreSQL queries and REST API layers, reducing average API response time by <strong>60%</strong>.</li>
+              <li>Built CI/CD pipelines with Jenkins and GitHub Actions, cutting deployment time by <strong>80% (2 hours to 20 minutes)</strong>.</li>
+              <li>Operated production workloads on GCP with Docker and Kubernetes at a <strong>99.9% uptime SLA</strong>.</li>
+              <li>Built an NLP evidence-retrieval application for the UN World Food Programme, working with WFP and WHO users through the pilot.</li>
+            </ul>
           </li>
-          <li class="titem reveal" style="--c:#34D399">
-            <div class="titem__when"><time datetime="2022-01">Jan 2022</time> – <time datetime="2022-12">Dec 2022</time></div>
-            <div class="titem__card slab">
-              <h3>Full Stack Engineer</h3>
-              <p class="titem__org">Entrollics LLC, USA · Remote</p>
-              <ul>
-                <li>Built Doc AI, a document-ingestion pipeline for PDF, Word and scanned files using Node.js, Google Document AI and PostgreSQL for OCR, classification and extraction.</li>
-                <li>Integrated AI chatbot services through Node.js back ends to automate support.</li>
-                <li>Improved React analytics dashboards with real-time visualisation, reducing client onboarding time by 25%.</li>
-                <li>Built web applications that handled 1,000+ concurrent users without downtime at peak load.</li>
-              </ul>
-            </div>
+          <li class="role reveal" style="--c:#34D399">
+            <div class="role__when"><time datetime="2022-01">Jan 2022</time> – <time datetime="2022-12">Dec 2022</time></div>
+            <h3>Full Stack Engineer</h3>
+            <p class="role__org">Entrollics LLC, USA · Remote</p>
+            <ul>
+              <li>Built Doc AI, a document-ingestion pipeline for PDF, Word and scanned files using Node.js, Google Document AI and PostgreSQL for OCR, classification and extraction.</li>
+              <li>Integrated AI chatbot services through Node.js back ends to automate support.</li>
+              <li>Improved React analytics dashboards with real-time visualisation, reducing client onboarding time by <strong>25%</strong>.</li>
+              <li>Built web applications that handled <strong>1,000+ concurrent users</strong> without downtime at peak load.</li>
+            </ul>
           </li>
-          <li class="titem reveal" style="--c:#38BDF8">
-            <div class="titem__when"><time datetime="2019-01">Jan 2019</time> – <time datetime="2021-12">Dec 2021</time></div>
-            <div class="titem__card slab">
-              <h3>Full Stack Developer</h3>
-              <p class="titem__org">Mach3BI, USA · Remote</p>
-              <ul>
-                <li>Improved application performance by 55% through code-splitting, lazy loading and bundle optimisation.</li>
-                <li>Integrated REST APIs into React applications powering real-time reporting for 5,000+ users.</li>
-                <li>Built multi-tenant SaaS dashboards for enterprise analytics, following WCAG accessibility standards.</li>
-              </ul>
-            </div>
+          <li class="role reveal" style="--c:#38BDF8">
+            <div class="role__when"><time datetime="2019-01">Jan 2019</time> – <time datetime="2021-12">Dec 2021</time></div>
+            <h3>Full Stack Developer</h3>
+            <p class="role__org">Mach3BI, USA · Remote</p>
+            <ul>
+              <li>Improved application performance by <strong>55%</strong> through code-splitting, lazy loading and bundle optimisation.</li>
+              <li>Integrated REST APIs into React applications powering real-time reporting for <strong>5,000+ users</strong>.</li>
+              <li>Built multi-tenant SaaS dashboards for enterprise analytics, following WCAG accessibility standards.</li>
+            </ul>
           </li>
         </ol>
       </div>
     </section>
 
     <!-- ============ EDUCATION ============ -->
-    <section class="section section--tight" id="education" aria-labelledby="edu-title">
+    <section class="section section--tight education" id="education" aria-labelledby="edu-title">
       <div class="wrap">
         <header class="section__head">
-          <p class="eyebrow reveal">Education &amp; certifications</p>
-          <h2 class="title reveal" id="edu-title">Grounded in <em>computer science and data.</em></h2>
+          <p class="eyebrow reveal"><span class="eyebrow__n">05</span>Education &amp; certifications</p>
+          <h2 class="display display--md reveal" id="edu-title">Grounded in <em>computer science and data.</em></h2>
         </header>
-        <div class="edu">
-          <article class="degree slab reveal" style="--c:#F472B6">
-            <p class="degree__when">2023 – 2024</p>
-            <h3>M.Sc. Data Science</h3>
-            <p>NED University of Engineering &amp; Technology, Karachi</p>
+        <div class="degrees">
+          <article class="deg reveal" style="--c:#F472B6">
+            <p class="deg__yrs"><span>2023</span><span>2024</span></p>
+            <div class="deg__body">
+              <h3>M.Sc. Data Science</h3>
+              <p>NED University of Engineering &amp; Technology, Karachi</p>
+            </div>
           </article>
-          <article class="degree slab reveal" style="--c:#38BDF8">
-            <p class="degree__when">2017 – 2021</p>
-            <h3>B.Sc. Computer Science</h3>
-            <p>Federal University of Science &amp; Technology, Karachi</p>
+          <article class="deg reveal" style="--c:#38BDF8">
+            <p class="deg__yrs"><span>2017</span><span>2021</span></p>
+            <div class="deg__body">
+              <h3>B.Sc. Computer Science</h3>
+              <p>Federal University of Science &amp; Technology, Karachi</p>
+            </div>
           </article>
-          <div class="certs reveal">
-            <h3>Certifications</h3>
-            <ul>
-              <li><strong>Google AI Essentials</strong><span>Coursera</span></li>
-              <li><strong>IBM Cognitive Chatbot AI</strong><span>IBM</span></li>
-              <li><strong>Web &amp; Mobile Application Development</strong><span>SMIT</span></li>
-            </ul>
-          </div>
+        </div>
+        <div class="certs reveal">
+          <h3>Certifications</h3>
+          <ul>
+            <li style="--c:#34D399"><strong>Google AI Essentials</strong><span>Coursera</span></li>
+            <li style="--c:#A78BFA"><strong>IBM Cognitive Chatbot AI</strong><span>IBM</span></li>
+            <li style="--c:#FBBF24"><strong>Web &amp; Mobile Application Development</strong><span>SMIT</span></li>
+          </ul>
         </div>
       </div>
     </section>
 
     <!-- ============ CONTACT ============ -->
     <section class="section contact" id="contact" aria-labelledby="contact-title">
-      <div class="wrap contact__grid">
-        <div class="contact__intro">
-          <p class="eyebrow reveal">Contact</p>
-          <h2 class="title reveal" id="contact-title">Let's build <em>something real.</em></h2>
-          <p class="section__lede reveal">Hiring for a senior full stack, backend, DevOps or AI engineering role? Send me a message and I'll reply by email.</p>
-          <ul class="contact__facts reveal">
-            <li><span class="dot" aria-hidden="true"></span>Open to remote work and relocation</li>
-            <li><span class="dot" aria-hidden="true"></span>Immediate joiner</li>
-          </ul>
-          <ul class="contact__links reveal">
-            <li><a href="mailto:myasirkhan575@gmail.com">myasirkhan575@gmail.com</a></li>
-            <li><a href="https://www.linkedin.com/in/myasirkhan575" target="_blank" rel="noopener">LinkedIn <span class="sr-only">(opens in a new tab)</span></a></li>
-            <li><a href="https://github.com/myasir-khan" target="_blank" rel="noopener">GitHub <span class="sr-only">(opens in a new tab)</span></a></li>
-          </ul>
-        </div>
+      <div class="wrap">
+        <p class="eyebrow reveal"><span class="eyebrow__n">06</span>Contact</p>
+        <h2 class="display display--xl reveal" id="contact-title">Let's build <em>something real.</em></h2>
+        <div class="contact__grid">
+          <div class="contact__intro">
+            <p class="section__lede reveal">Hiring for a senior full stack, backend, DevOps or AI engineering role? Send me a message and I'll reply by email.</p>
+            <ul class="contact__facts reveal">
+              <li><span class="dot" aria-hidden="true"></span>Open to remote work and relocation</li>
+              <li><span class="dot" aria-hidden="true"></span>Immediate joiner</li>
+            </ul>
+            <ul class="contact__links reveal">
+              <li><a href="mailto:myasirkhan575@gmail.com"><span>Email</span>myasirkhan575@gmail.com</a></li>
+              <li><a href="https://www.linkedin.com/in/myasirkhan575" target="_blank" rel="noopener"><span>LinkedIn</span>in/myasirkhan575 <span class="sr-only">(opens in a new tab)</span></a></li>
+              <li><a href="https://github.com/myasir-khan" target="_blank" rel="noopener"><span>GitHub</span>myasir-khan <span class="sr-only">(opens in a new tab)</span></a></li>
+            </ul>
+          </div>
 
-        <form class="form slab reveal" id="contactForm" style="--c:#A78BFA" novalidate>
-          <!-- Honeypot: people never see or fill this; bots usually do. -->
-          <div class="hp" aria-hidden="true">
-            <label for="botcheck">Leave this empty</label>
-            <input type="checkbox" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label for="f-name">Name</label>
-            <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="e-name" />
-            <p class="field__err" id="e-name"></p>
-          </div>
-          <div class="field">
-            <label for="f-email">Email</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="e-email" />
-            <p class="field__err" id="e-email"></p>
-          </div>
-          <div class="field field--full">
-            <label for="f-subject">Subject</label>
-            <input id="f-subject" name="subject" type="text" required maxlength="150" aria-describedby="e-subject" />
-            <p class="field__err" id="e-subject"></p>
-          </div>
-          <div class="field field--full">
-            <label for="f-message">Message</label>
-            <textarea id="f-message" name="message" rows="6" required minlength="10" maxlength="5000" aria-describedby="e-message"></textarea>
-            <p class="field__err" id="e-message"></p>
-          </div>
-          <div class="form__foot field--full">
-            <button class="btn btn--main" type="submit" id="formSubmit">
-              <span class="btn__label">Send message</span>
-              <span class="spinner" aria-hidden="true"></span>
-            </button>
-            <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
-          </div>
-        </form>
+          <form class="form slab reveal" id="contactForm" style="--c:#A78BFA" novalidate>
+            <!-- Honeypot: people never see or fill this; bots usually do. -->
+            <div class="hp" aria-hidden="true">
+              <label for="botcheck">Leave this empty</label>
+              <input type="checkbox" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="f-name">Name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="e-name" />
+              <p class="field__err" id="e-name"></p>
+            </div>
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="e-email" />
+              <p class="field__err" id="e-email"></p>
+            </div>
+            <div class="field field--full">
+              <label for="f-subject">Subject</label>
+              <input id="f-subject" name="subject" type="text" required maxlength="150" aria-describedby="e-subject" />
+              <p class="field__err" id="e-subject"></p>
+            </div>
+            <div class="field field--full">
+              <label for="f-message">Message</label>
+              <textarea id="f-message" name="message" rows="6" required minlength="10" maxlength="5000" aria-describedby="e-message"></textarea>
+              <p class="field__err" id="e-message"></p>
+            </div>
+            <div class="form__foot field--full">
+              <button class="btn btn--main" type="submit" id="formSubmit">
+                <span class="btn__label">Send message</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+              <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>

@@ -4,13 +4,13 @@
  * state; this file only draws, animates and reports picks.
  */
 import {
-  ACESFilmicToneMapping, AdditiveBlending, AmbientLight, BufferAttribute, BufferGeometry, CanvasTexture, Color,
-  CylinderGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PerspectiveCamera,
-  PMREMGenerator, PointLight, Points, PointsMaterial, Raycaster, Scene, SphereGeometry, Spherical, Sprite,
-  SpriteMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, AdditiveBlending, AmbientLight, BackSide, BoxGeometry, BufferAttribute, BufferGeometry,
+  CanvasTexture, CircleGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, type Material, Mesh,
+  MeshBasicMaterial, MeshPhysicalMaterial, NormalBlending, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
+  PointLight, Points, PointsMaterial, Raycaster, Scene, SphereGeometry, Spherical, Sprite, SpriteMaterial,
+  SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { gsap } from 'gsap';
 import { LAYERS, type LayerId } from '../data';
@@ -37,6 +37,37 @@ function glowTexture(): CanvasTexture {
   return t;
 }
 
+/** A dark studio with coloured softboxes: gives the glass its reflections and coloured highlights. */
+function studio(): Scene {
+  const s = new Scene();
+  s.add(new Mesh(new BoxGeometry(40, 40, 40), new MeshBasicMaterial({ color: 0x07050f, side: BackSide })));
+  const card = (hex: number, k: number, w: number, h: number, x: number, y: number, z: number) => {
+    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(hex).multiplyScalar(k), side: DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
+  };
+  card(0xffffff, 5, 16, 6, 0, 14, 0);      // big softbox overhead
+  card(0xff5fc8, 3.4, 3, 16, -12, 2, 4);   // pink strip, left
+  card(0x38bdf8, 3.4, 3, 16, 12, 1, -4);   // sky strip, right
+  card(0xa78bfa, 2.2, 14, 5, 0, 3, -14);   // violet back wall
+  card(0xfbbf24, 1.6, 10, 2, 4, -6, 10);   // warm bounce from below
+  card(0xffffff, 2.2, 6, 3, 6, 6, 12);     // key card, front right
+  return s;
+}
+
+/** Fades a mirrored material out with distance below the floor, so the reflection dissolves. */
+function fadeBelow(m: Material, floor: { value: number }, strength: number) {
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uFloor = floor;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vWY;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWY = (modelMatrix * vec4(transformed, 1.0)).y;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vWY;\nuniform float uFloor;')
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\ngl_FragColor.a *= smoothstep(uFloor - 2.8, uFloor - 0.05, vWY) * ${strength.toFixed(2)};`);
+  };
+  m.customProgramCacheKey = () => 'fade-below';
+}
+
 export interface GLOptions {
   stage: HTMLElement;
   labelsEl: HTMLElement;
@@ -44,10 +75,12 @@ export interface GLOptions {
   reduced: boolean;
   onPick(id: LayerId): void;
   onHover(id: LayerId | null): void;
-  /** Hero copy; labels keep clear of it while the overview is showing. */
-  avoid?: HTMLElement;
+  /** Hero text; labels keep clear of it while the overview is showing. */
+  avoid?: () => HTMLElement | null;
   /** Called when the device cannot render the scene smoothly. */
   onSlow?(): void;
+  /** Called after the shaders are compiled and the first frame is drawn. */
+  onReady?(): void;
 }
 
 export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
@@ -66,17 +99,20 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.9;
+  const env = studio();
+  scene.environment = pmrem.fromScene(env, 0.02).texture;
+  scene.environmentIntensity = 1.1;
   pmrem.dispose();
+  env.traverse(o => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as Material).dispose(); } });
 
   const camera = new PerspectiveCamera(mobile() ? 50 : 38, 1, 0.1, 200);
 
   /* ---------- lights ---------- */
-  scene.add(new AmbientLight(0xffffff, 0.35));
-  const key = new DirectionalLight(0xffffff, 2.2); key.position.set(5, 9, 6); scene.add(key);
-  const rimA = new PointLight(0xff4fd8, 30, 30); rimA.position.set(-6, 2, -4); scene.add(rimA);
-  const rimB = new PointLight(0x38bdf8, 30, 30); rimB.position.set(6, -2, -3); scene.add(rimB);
+  scene.add(new AmbientLight(0xffffff, 0.3));
+  const key = new DirectionalLight(0xffffff, 2.4); key.position.set(5, 9, 6); scene.add(key);
+  const rimA = new PointLight(0xff4fd8, 36, 30); rimA.position.set(-6, 2, -4); scene.add(rimA);
+  const rimB = new PointLight(0x38bdf8, 36, 30); rimB.position.set(6, -2, -3); scene.add(rimB);
+  const sweep = new PointLight(0xffffff, 22, 14); scene.add(sweep); // orbits the stack: moving highlights
 
   /* ---------- the stack ---------- */
   const root = new Group();
@@ -85,11 +121,21 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
   const n = LAYERS.length;
   const top = ((n - 1) / 2) * SPACING;
 
-  const spineMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
-  root.add(new Mesh(new CylinderGeometry(0.035, 0.035, n * SPACING + 0.6, 12), spineMat));
+  const spineMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 });
+  const spine = new Mesh(new CylinderGeometry(0.035, 0.035, n * SPACING + 0.6, 12), spineMat);
+  root.add(spine);
+
+  // Reflection: the slabs and chips mirrored under a glass floor, fading with depth.
+  const floorU = { value: 0 };
+  const mirror = new Group();
+  mirror.scale.y = -1;
+  scene.add(mirror);
+  const floorGlow = new Mesh(new CircleGeometry(7, 48), new MeshBasicMaterial({ map: glow, color: 0xa78bfa, transparent: true, opacity: 0.38, blending: AdditiveBlending, depthWrite: false }));
+  floorGlow.rotation.x = -Math.PI / 2;
+  scene.add(floorGlow);
 
   interface LayerObj {
-    id: LayerId; g: Group; chips: Mesh[];
+    id: LayerId; g: Group; m: Group; chips: Mesh[]; baseY: number;
     setState(s: State): void;
   }
   const chipGeo = new RoundedBoxGeometry(0.5, 0.16, 0.5, 2, 0.06);
@@ -97,21 +143,37 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
   const layerObjs: LayerObj[] = LAYERS.map((layer, i) => {
     const color = new Color(layer.color);
     const g = new Group();
-    g.position.y = top - i * SPACING;
+    const baseY = top - i * SPACING;
+    g.position.y = baseY;
     root.add(g);
+    const m = new Group();
+    m.position.y = baseY;
+    mirror.add(m);
 
     const mat = new MeshPhysicalMaterial({
-      color, roughness: 0.16, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.08,
-      transparent: true, opacity: 0.9, emissive: color, emissiveIntensity: 0.22, sheen: 0.4, sheenColor: new Color(0xffffff),
+      color, roughness: 0.1, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
+      iridescence: 0.55, iridescenceIOR: 1.35, iridescenceThicknessRange: [200, 600],
+      transparent: true, opacity: 0.88, emissive: color, emissiveIntensity: 0.2,
+      sheen: 0.5, sheenColor: new Color(0xffffff), envMapIntensity: 1.25,
     });
     g.add(new Mesh(slabGeo, mat));
+    // glowing rim: a slightly larger back-face shell
+    const rimMat = new MeshBasicMaterial({ color, side: BackSide, transparent: true, opacity: 0.3, blending: AdditiveBlending, depthWrite: false });
+    const rim = new Mesh(slabGeo, rimMat);
+    rim.scale.set(1.03, 1.35, 1.045);
+    g.add(rim);
+    const mMat = mat.clone();
+    fadeBelow(mMat, floorU, 0.34);
+    m.add(new Mesh(slabGeo, mMat));
 
     const halo = new Sprite(new SpriteMaterial({ map: glow, color, blending: AdditiveBlending, transparent: true, opacity: 0.35, depthWrite: false }));
     halo.scale.set(W * 1.7, D * 1.1, 1);
     halo.position.y = -0.1;
     g.add(halo);
 
-    const chipMat = new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.25, clearcoat: 1, emissive: color, emissiveIntensity: 0.35, transparent: true });
+    const chipMat = new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.16, clearcoat: 1, iridescence: 0.3, emissive: color, emissiveIntensity: 0.38, transparent: true });
+    const mChip = chipMat.clone();
+    fadeBelow(mChip, floorU, 0.3);
     const chips: Mesh[] = [];
     const per = layer.skills.length, cols = Math.min(per, 4);
     layer.skills.forEach((_, k) => {
@@ -121,14 +183,19 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
       chip.position.set((col - (rowCount - 1) / 2) * 0.85, H / 2 + 0.08, (row - 0.5) * 0.95 + (per <= cols ? 0.47 : 0));
       g.add(chip);
       chips.push(chip);
+      const mc = new Mesh(chipGeo, mChip);
+      mc.position.copy(chip.position);
+      m.add(mc);
     });
 
     return {
-      id: layer.id, g, chips,
+      id: layer.id, g, m, chips, baseY,
       setState(s) {
         const d = reduced ? 0 : 0.5;
-        gsap.to(mat, { emissiveIntensity: { idle: 0.22, hover: 0.5, active: 0.55, dim: 0.05 }[s], opacity: s === 'dim' ? 0.16 : 0.9, duration: d });
-        gsap.to(chipMat, { opacity: s === 'dim' ? 0.15 : 1, duration: d });
+        const ei = { idle: 0.2, hover: 0.5, active: 0.55, dim: 0.05 }[s], op = s === 'dim' ? 0.16 : 0.88;
+        gsap.to([mat, mMat], { emissiveIntensity: ei, opacity: op, duration: d });
+        gsap.to([chipMat, mChip], { opacity: s === 'dim' ? 0.15 : 1, duration: d });
+        gsap.to(rimMat, { opacity: s === 'dim' ? 0.04 : s === 'idle' ? 0.3 : 0.6, duration: d });
         gsap.to(halo.material, { opacity: s === 'dim' ? 0.05 : s === 'idle' ? 0.35 : 0.7, duration: d });
         gsap.to(g.scale, { x: s === 'active' ? 1.05 : 1, z: s === 'active' ? 1.05 : 1, duration: reduced ? 0 : 0.6, ease: 'power2.out' });
       },
@@ -146,7 +213,8 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
   }
   const mGeo = new BufferGeometry(); mGeo.setAttribute('position', new BufferAttribute(mPos, 3));
   const moteMat = new PointsMaterial({ size: 0.09, map: glow, color: 0xffffff, transparent: true, opacity: 0.7, blending: AdditiveBlending, depthWrite: false });
-  root.add(new Points(mGeo, moteMat));
+  const motes = new Points(mGeo, moteMat);
+  root.add(motes);
 
   /* ---------- request packet ---------- */
   const packet = new Mesh(new SphereGeometry(0.14, 24, 16), new MeshBasicMaterial({ color: 0xffffff }));
@@ -168,17 +236,19 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
     const light = document.documentElement.dataset.theme === 'light';
     const c = new Color(light ? 0x6d28d9 : 0xffffff);
     spineMat.color.copy(c);
-    moteMat.color.copy(c); moteMat.blending = light ? 1 : AdditiveBlending; moteMat.needsUpdate = true;
+    moteMat.color.copy(c); moteMat.blending = light ? NormalBlending : AdditiveBlending; moteMat.needsUpdate = true;
+    floorGlow.material.color.set(light ? 0x8b5cf6 : 0xa78bfa);
+    floorGlow.material.blending = light ? NormalBlending : AdditiveBlending; floorGlow.material.opacity = light ? 0.16 : 0.38; floorGlow.material.needsUpdate = true;
     (packet.material as MeshBasicMaterial).color.copy(c);
     pHalo.material.color.copy(c);
-    trailMat.color.copy(c); trailMat.blending = light ? 1 : AdditiveBlending; trailMat.needsUpdate = true;
+    trailMat.color.copy(c); trailMat.blending = light ? NormalBlending : AdditiveBlending; trailMat.needsUpdate = true;
     renderer.toneMappingExposure = light ? 1.0 : 1.15;
     requestRender();
   }
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   /* ---------- camera + controls ---------- */
-  const overviewPos = () => mobile() ? new Vector3(11.5, 6.6, 13) : new Vector3(8, 4.2, 8.6);
+  const overviewPos = () => mobile() ? new Vector3(10.6, 6.1, 12) : new Vector3(7.3, 3.9, 7.9);
   camera.position.copy(overviewPos());
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -219,7 +289,7 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
     const w = stage.clientWidth, h = stage.clientHeight, wide = !mobile();
     if (m === 'panel') return wide ? { x: Math.min(420, w * 0.36) / 2, y: 0 } : { x: 0, y: h * 0.26 };
     if (m === 'flow') return wide ? { x: 0, y: h * 0.06 } : { x: 0, y: h * 0.14 };
-    return wide ? { x: -w * 0.17, y: -h * 0.02 } : { x: 0, y: -h * 0.17 };
+    return wide ? { x: -w * 0.16, y: -h * 0.01 } : { x: 0, y: -h * 0.21 };
   }
   function applyOffset() {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -309,11 +379,12 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
     const boxes = layerObjs.map(l => project(labels.get(l.id)!, l.g.localToWorld(tmp.set(-W / 2 - 0.1, 0.05, D / 2 - 0.2)), Wd, Ht));
     // in the overview on wide screens, never let a label sit over the hero text
     let minX = 0;
-    if (o.avoid && mode === 'overview' && !mobile()) {
-      const r = o.avoid.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    const av = mode === 'overview' && !mobile() ? o.avoid?.() : null;
+    if (av) {
+      const r = av.getBoundingClientRect(), s = stage.getBoundingClientRect();
       minX = r.right - s.left + 8;
     }
-    settle(boxes, Wd, Ht, 6, 72, minX);
+    settle(boxes, Wd, Ht, 6, 84, minX);
     let sboxes: Box[] = [];
     if (focused && skillEls.length) {
       const chips = byId.get(focused)!.chips;
@@ -361,7 +432,7 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
   }
 
   /* ---------- loop, paused when off screen ---------- */
-  let raf = 0, last = performance.now(), visible = true;
+  let raf = 0, last = performance.now(), visible = true, ready = false;
   const t0 = performance.now();
   // Frame-time guard: on a weak GPU, first drop resolution, then hand back to the CSS stack.
   const samples: number[] = [];
@@ -384,6 +455,8 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
     const t = (now - t0) / 1000;
     controls.update();
     if (!reduced) root.position.y = Math.sin(t * 0.8) * 0.06;
+    applyScroll(dt);
+    sweep.position.set(Math.cos(t * 0.35) * 5.5, 2.5 + Math.sin(t * 0.5), Math.sin(t * 0.35) * 5.5);
     for (let i = 0; i < M; i++) {
       mPos[i * 3 + 1] += mSpd[i] * dt * (reduced ? 0 : 1);
       if (mPos[i * 3 + 1] > span / 2) mPos[i * 3 + 1] = -span / 2; else if (mPos[i * 3 + 1] < -span / 2) mPos[i * 3 + 1] = span / 2;
@@ -395,19 +468,48 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
       tGeo.attributes.position.needsUpdate = true;
       pHalo.material.opacity = 0.75 + Math.sin(now / 180) * 0.25;
     }
-    renderer.render(scene, camera);
-    placeLabels();
+    if (ready) { renderer.render(scene, camera); placeLabels(); }
     raf = requestAnimationFrame(frame);
   }
+  /* ---------- scroll scene: layers separate, the view swings round and pulls back ---------- */
+  let sTarget = 0, sCur = -1;
+  function applyScroll(dt: number) {
+    if (mode === 'overview' || sCur < 0) {
+      sCur = reduced || sCur < 0 ? sTarget : sCur + (sTarget - sCur) * Math.min(1, dt * 7);
+    }
+    const f = 1 + sCur * 1.15;
+    for (const l of layerObjs) { l.g.position.y = l.baseY * f; l.m.position.y = l.baseY * f; }
+    spine.scale.y = f; motes.scale.y = f;
+    root.rotation.y = sCur * 0.95;
+    const floorY = -top * f - H / 2 - 0.6;
+    floorU.value = floorY;
+    floorGlow.position.y = floorY;
+    mirror.position.y = 2 * floorY - root.position.y;
+    mirror.rotation.y = root.rotation.y;
+    const zoom = 1 / (1 + sCur * 0.95);
+    if (Math.abs(camera.zoom - zoom) > 1e-4) { camera.zoom = zoom; camera.updateProjectionMatrix(); }
+  }
+
   function start() { if (!raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
-  function requestRender() { if (!raf) { renderer.render(scene, camera); placeLabels(); } }
+  function requestRender() { if (!raf && ready) { renderer.render(scene, camera); placeLabels(); } }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(stage);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 
   resize();
   controls.update();
-  applyTheme(); // sets theme colours and renders once, so labels are placed before the first paint
+  applyScroll(0);
+  applyTheme();
+  // Compile every shader before the first frame, in parallel where the browser supports it,
+  // so the page never stalls on it. The CSS stack stays on screen until then.
+  let destroyed = false;
+  renderer.compileAsync(scene, camera).catch(() => {}).then(() => {
+    if (destroyed) return;
+    ready = true;
+    renderer.render(scene, camera); placeLabels();
+    o.onReady?.();
+    start();
+  });
 
   /* ---------- view API used by ui.ts ---------- */
   let flowLayer: LayerId | null = null, hovered: LayerId | null = null;
@@ -467,7 +569,9 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
       start();
     },
     hover(id) { hovered = id; paint(); },
+    scroll(e) { sTarget = e; start(); },
     destroy() {
+      destroyed = true;
       stop();
       visible = false;
       controls.dispose();
