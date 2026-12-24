@@ -6,8 +6,18 @@
  */
 import { WHATSAPP_MESSAGE, WHATSAPP_NUMBER } from './config';
 
+/**
+ * wa.me wants the international number as digits only. Accept the ways people usually write
+ * it ("+92 320 …", "0092-320…", "(92) 320…") and reduce it to that; anything else is rejected.
+ */
+export function waDigits(number: string): string | null {
+  const d = number.trim().replace(/[\s().-]/g, '').replace(/^(\+|00)/, '');
+  return /^[1-9]\d{7,14}$/.test(d) ? d : null;
+}
+
 export function waLink(number: string, message: string): string | null {
-  return /^[1-9]\d{7,14}$/.test(number) ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : null;
+  const d = waDigits(number);
+  return d ? `https://wa.me/${d}?text=${encodeURIComponent(message)}` : null;
 }
 
 export function initWhatsApp(number = WHATSAPP_NUMBER, message = WHATSAPP_MESSAGE): void {

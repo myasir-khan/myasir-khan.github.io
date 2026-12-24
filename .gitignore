@@ -2,3 +2,9 @@ resumes/
 node_modules/
 dist/
 .lighthouse/
+# never publish resumes, documents, secrets or the old single-file site
+*.pdf
+*.docx
+.env
+.env.*
+yasirkhan-portfolio*.html
