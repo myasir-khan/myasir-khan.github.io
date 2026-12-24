@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://myasir-khan.github.io/sitemap.xml
