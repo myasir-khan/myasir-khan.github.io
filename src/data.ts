@@ -36,7 +36,7 @@ export const PROJECTS: Record<string, Project> = {
   platform: { id: 'platform', name: 'Aretec platform', where: 'Aretec Inc', line: 'React + Node.js microservices migration (+40% scalability), 60% faster APIs, 99.9% uptime.' },
   jakmet:   { id: 'jakmet',   name: 'Jakmet AI', where: 'Freelance · Upwork', line: 'Multi-tenant file-chat AI app with RBAC and Stripe billing; 30% lower infra cost on Cloud Run.' },
   docai:    { id: 'docai',    name: 'Doc AI', where: 'Entrollics LLC', line: 'Document-ingestion pipeline for PDF, Word and scanned files: OCR, classification, extraction.' },
-  mobility: { id: 'mobility', name: 'Mobility AI agents', where: 'Private client · Italy', line: 'LLM-powered AI agents, backend services and APIs on GCP, infra in Terraform.' },
+  mobility: { id: 'mobility', name: 'AI Agent for Fleet Monitoring', where: 'Private client · Italy', line: 'Full stack, AI agent and cloud deployments; users ask the agent from the web app, Telegram or WhatsApp.' },
   mach3bi:  { id: 'mach3bi',  name: 'Analytics dashboards', where: 'Mach3BI', line: 'Multi-tenant SaaS dashboards for 5,000+ users; 55% faster through bundle optimisation.' },
 };
 
@@ -45,7 +45,7 @@ export const LAYERS: Layer[] = [
     id: 'frontend', label: 'Frontend', short: 'FE', color: '#38BDF8',
     blurb: 'Interfaces people use every day: dashboards, editors and chat.',
     skills: [
-      { name: 'React', how: 'Led the move to React + Node.js microservices; built real-time analytics dashboards.', projects: ['platform', 'jakmet', 'docai', 'mach3bi'] },
+      { name: 'React', how: 'Led the move to React + Node.js microservices; built real-time analytics dashboards.', projects: ['platform', 'jakmet', 'docai', 'mach3bi', 'mobility'] },
       { name: 'TypeScript', how: 'Typed front ends and services end to end.', projects: ['jakmet', 'mobility'] },
       { name: 'Next.js', how: 'Server-rendered React apps.', projects: [] },
       { name: 'Performance', how: 'Code-splitting, lazy loading and bundle work: 55% faster app.', projects: ['mach3bi'] },
@@ -86,6 +86,8 @@ export const LAYERS: Layer[] = [
       { name: 'RAG pipelines', how: 'LLMs combined with governed search, RBAC and data provenance.', projects: ['disearch'] },
       { name: 'OpenAI API', how: 'Outline generation, solicitation breakdown and first drafts.', projects: ['pensdown', 'jakmet'] },
       { name: 'AI agents', how: 'LLM-powered agents wired into a client\'s systems and data.', projects: ['mobility'] },
+      { name: 'Claude', how: 'LLM behind the fleet-monitoring AI agent.', projects: ['mobility'] },
+      { name: 'Gemini', how: 'LLM behind the fleet-monitoring AI agent.', projects: ['mobility'] },
       { name: 'LangGraph / LangChain', how: 'Agent orchestration.', projects: [] },
       { name: 'NLP', how: 'Evidence retrieval and evaluation synthesis for UN users.', projects: ['wfp'] },
       { name: 'Google Document AI', how: 'OCR, classification and structured extraction.', projects: ['docai', 'context'] },
@@ -100,7 +102,7 @@ export const LAYERS: Layer[] = [
       { name: 'GCP', how: 'Production workloads, Cloud Run and Marketplace publishing.', projects: ['disearch', 'context', 'mobility', 'platform'] },
       { name: 'Docker & Kubernetes', how: 'Operated production workloads at a 99.9% uptime SLA.', projects: ['platform'] },
       { name: 'CI/CD (Jenkins, GitHub Actions)', how: 'Pipelines that cut deploys from 2 hours to 20 minutes.', projects: ['platform'] },
-      { name: 'Cloud Run', how: 'Container deploy that cut infra cost 30% vs VMs.', projects: ['jakmet'] },
+      { name: 'Cloud Run', how: 'Container deploys: cut infra cost 30% vs VMs; hosts the fleet-monitoring AI agent.', projects: ['jakmet', 'mobility'] },
       { name: 'Terraform', how: 'Infrastructure as code for GCP.', projects: ['mobility'] },
       { name: 'AWS', how: 'Cloud infrastructure alongside GCP.', projects: [] },
     ],

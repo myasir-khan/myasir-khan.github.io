@@ -253,6 +253,37 @@ const DOT_CLEAR_START = 12, DOT_CLEAR_END = ARROW + 11, DOT_MIN_RUN = 10;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/** One node: box plus title and subtitle, centred as a block, every line starting PAD_X in. */
+function nodeSvg(bx: Box, delay: number): string {
+  const x = (bx.x + PAD_X).toFixed(1);
+  const content = bx.lines.length * T_LH + (bx.subs.length ? TS_GAP + bx.subs.length * S_LH : 0);
+  let y = bx.y + (bx.h - content) / 2; // equal top and bottom padding
+  const tl = bx.lines.map(ln => { const c = y + T_LH / 2; y += T_LH; return `<tspan x="${x}" y="${c.toFixed(1)}">${esc(ln)}</tspan>`; }).join('');
+  y += TS_GAP;
+  const sl = bx.subs.map(ln => { const c = y + S_LH / 2; y += S_LH; return `<tspan x="${x}" y="${c.toFixed(1)}">${esc(ln)}</tspan>`; }).join('');
+  return `<g class="dn" style="--c:${COLOR[bx.n.l]};--d:${delay}ms">`
+    + `<rect x="${bx.x.toFixed(1)}" y="${bx.y.toFixed(1)}" width="${bx.w.toFixed(1)}" height="${bx.h.toFixed(1)}" rx="12" />`
+    + `<text class="dn__t" dominant-baseline="central">${tl}</text>`
+    + (sl ? `<text class="dn__s" dominant-baseline="central">${sl}</text>` : '')
+    + `</g>`;
+}
+
+/** An arrowhead marker; auto-start-reverse lets the same marker sit on either end of a path. */
+const markerSvg = (id: string, cls: string) =>
+  `<marker id="${id}" class="${cls}" viewBox="0 0 ${ARROW} ${ARROW}" refX="${ARROW}" refY="${ARROW / 2}" markerWidth="${ARROW}" markerHeight="${ARROW}" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L${ARROW} ${ARROW / 2}L0 ${ARROW}z" /></marker>`;
+
+/** A travelling dot that keeps clear of both ends of a path (see DOT_CLEAR_*); reverse runs it end to start. */
+function packetSvg(d: string, len: number, color: string, begin: number, reverse = false): string {
+  const from0 = DOT_CLEAR_START / len, to0 = 1 - DOT_CLEAR_END / len;
+  if ((to0 - from0) * len < DOT_MIN_RUN) return '';
+  const [a, b] = reverse ? [1 - from0, 1 - to0] : [from0, to0];
+  const p0 = a.toFixed(3), p1 = b.toFixed(3), t = `${begin.toFixed(2)}s`;
+  return `<circle class="dp" r="3" opacity="0" style="--c:${color}">`
+    + `<animateMotion dur="2.6s" begin="${t}" repeatCount="indefinite" path="${d}" keyPoints="${p0};${p1};${p1}" keyTimes="0;.62;1" calcMode="linear" />`
+    + `<animate attributeName="opacity" dur="2.6s" begin="${t}" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.08;.54;.62;1" />`
+    + `</circle>`;
+}
+
 function render(key: string, spec: DSpec, W: number, vertical: boolean, motion: boolean): string {
   const g = vertical && spec.narrow ? spec.narrow : spec;
   const band = spec.base ? bandLines(spec.base, W) : null;
@@ -276,28 +307,216 @@ function render(key: string, spec: DSpec, W: number, vertical: boolean, motion: 
     }
   });
   let i = 0;
-  for (const bx of boxes.values()) {
-    const x = (bx.x + PAD_X).toFixed(1);
-    const content = bx.lines.length * T_LH + (bx.subs.length ? TS_GAP + bx.subs.length * S_LH : 0);
-    let y = bx.y + (bx.h - content) / 2; // title + subtitle block centred, equal top and bottom padding
-    const tl = bx.lines.map(ln => { const c = y + T_LH / 2; y += T_LH; return `<tspan x="${x}" y="${c.toFixed(1)}">${esc(ln)}</tspan>`; }).join('');
-    y += TS_GAP;
-    const sl = bx.subs.map(ln => { const c = y + S_LH / 2; y += S_LH; return `<tspan x="${x}" y="${c.toFixed(1)}">${esc(ln)}</tspan>`; }).join('');
-    nodes += `<g class="dn" style="--c:${COLOR[bx.n.l]};--d:${bx.stage * 120 + (i++ % 3) * 40}ms">`
-      + `<rect x="${bx.x.toFixed(1)}" y="${bx.y.toFixed(1)}" width="${bx.w.toFixed(1)}" height="${bx.h.toFixed(1)}" rx="12" />`
-      + `<text class="dn__t" dominant-baseline="central">${tl}</text>`
-      + (sl ? `<text class="dn__s" dominant-baseline="central">${sl}</text>` : '')
-      + `</g>`;
-  }
+  for (const bx of boxes.values()) nodes += nodeSvg(bx, bx.stage * 120 + (i++ % 3) * 40);
   let base = '';
   if (band) {
     const bh = bandH(band.length), by = H - 12 - bh;
     const lines = band.map((t, j) => `<tspan x="${W / 2}" y="${(by + BAND_PAD_Y + S_LH * (j + 0.5)).toFixed(1)}">${esc(t)}</tspan>`).join('');
     base = `<g class="db" style="--d:${g.stages.length * 120 + 200}ms"><rect x="14" y="${by.toFixed(1)}" width="${W - 28}" height="${bh}" rx="10" /><text text-anchor="middle" dominant-baseline="central">${lines}</text></g>`;
   }
-  const defs = `<defs><marker id="${arrow}" class="da" viewBox="0 0 ${ARROW} ${ARROW}" refX="${ARROW}" refY="${ARROW / 2}" markerWidth="${ARROW}" markerHeight="${ARROW}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L${ARROW} ${ARROW / 2}L0 ${ARROW}z" /></marker></defs>`;
+  const defs = `<defs>${markerSvg(arrow, 'da')}</defs>`;
   return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" width="${W}" height="${H.toFixed(0)}" aria-hidden="true" focusable="false">${defs}${base}<g class="dg__edges">${edges}</g><g class="dg__packets">${packets}</g>${nodes}</svg>`;
 }
+
+/* ---------------- AI Agent for Fleet Monitoring: a hand-placed diagram ----------------
+   Two services in containers (the Fleet platform and the AI agent), joined by signed
+   requests, with the agent reading the fleet database read-only. Wide screens use two
+   columns; phones stack everything and run the two cross-service lines down side lanes,
+   so no line ever passes over a title or a label. */
+const F_NODES: Record<string, DNode> = {
+  web: { id: 'web', t: 'Web browser', s: 'fleet users', l: 'frontend' },
+  chat: { id: 'chat', t: 'Telegram / WhatsApp', s: 'same users, on phone', l: 'frontend' },
+  fe: { id: 'fe', t: 'Frontend (React)', s: 'AI agent screen, settings', l: 'frontend' },
+  be: { id: 'be', t: 'Backend (Node.js)', s: 'login, roles, agent API', l: 'backend' },
+  fdb: { id: 'fdb', t: 'Fleet database', s: 'fleet, users, devices', l: 'data' },
+  bus: { id: 'bus', t: 'Buses and routers', s: 'send GPS, status', l: 'cloud' },
+  ch: { id: 'ch', t: 'Channels', s: 'Telegram, WhatsApp webhooks', l: 'backend' },
+  ag: { id: 'ag', t: 'Agent', s: 'understands, answers', l: 'ai' },
+  adb: { id: 'adb', t: 'Agent DB', s: 'chats, links', l: 'data' },
+  llm: { id: 'llm', t: 'LLM', s: 'Claude, Gemini', l: 'ai' },
+};
+const SIGNED = '#A78BFA', READONLY = '#34D399';
+const G_PAD = 16, G_HEAD_GAP = 12, G_IN_GAP = 40, F_GAP = 46, CORNER = 10;
+const PILL_H = 26, PILL_PX = 11;
+const L_FONT = `450 13px "Geist Variable", system-ui, sans-serif`, L_LH = 18; // legend text
+const MONO_TRACK = 0.04 * S_SIZE;
+
+type Pt = [number, number];
+interface Rect { x: number; y: number; w: number; h: number }
+
+/** An orthogonal polyline with rounded corners, and its exact length. */
+function polyPath(pts: Pt[]): { d: string; len: number } {
+  const f = (v: number) => v.toFixed(1);
+  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`, len = 0;
+  for (let k = 1; k < pts.length; k++) {
+    const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
+    len += Math.hypot(x1 - x0, y1 - y0);
+    if (k === pts.length - 1) { d += `L${f(x1)} ${f(y1)}`; break; }
+    const [x2, y2] = pts[k + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const r = Math.min(CORNER, l1 / 2, l2 / 2);
+    const u1: Pt = [(x1 - x0) / l1, (y1 - y0) / l1], u2: Pt = [(x2 - x1) / l2, (y2 - y1) / l2];
+    const sweep = u1[0] * u2[1] - u1[1] * u2[0] > 0 ? 1 : 0;
+    d += `L${f(x1 - u1[0] * r)} ${f(y1 - u1[1] * r)}A${f(r)} ${f(r)} 0 0 ${sweep} ${f(x1 + u2[0] * r)} ${f(y1 + u2[1] * r)}`;
+    len -= r * (2 - Math.PI / 2);
+  }
+  return { d, len };
+}
+
+function renderFleet(key: string, W: number, motion: boolean): string {
+  const vertical = W < 720;
+  const boxes = new Map<string, Box>();
+  const groups: (Rect & { t: string; c: string; stage: number })[] = [];
+  /** Places nodes in one row at equal height (the tallest one's), so side-by-side boxes line up. */
+  const row = (items: [string, number, number][], y: number, stage: number) => {
+    const m = items.map(([id, , w]) => measureNode(F_NODES[id], w));
+    const h = Math.max(64, ...m.map(b => b.h));
+    items.forEach(([id, x, w], k) => boxes.set(id, { x, y, w, h, n: F_NODES[id], stage, lines: m[k].lines, subs: m[k].subs }));
+    return h;
+  };
+  const B = (id: string) => boxes.get(id)!;
+  const headH = PAD_Y + T_LH + G_HEAD_GAP;
+  /** A container holding two stacked nodes; returns its height. */
+  const group = (t: string, c: string, x: number, w: number, y: number, a: string, b: string, stage: number) => {
+    const nx = x + G_PAD, nw = w - G_PAD * 2;
+    const ha = row([[a, nx, nw]], y + headH, stage);
+    const hb = row([[b, nx, nw]], y + headH + ha + G_IN_GAP, stage + 1);
+    const h = headH + ha + G_IN_GAP + hb + G_PAD;
+    groups.push({ x, y, w, h, t, c, stage });
+    return h;
+  };
+  const pillW = (t: string) => textW(t, S_FONT) + MONO_TRACK * t.length + PILL_PX * 2;
+  const pills: { t: string; c: string; x: number; y: number; w: number }[] = [];
+  const pillSigned = 'signed requests', pillRO = 'read-only';
+
+  let H = 0, legend: Rect, lanes: [number, number] = [0, 0];
+  if (!vertical) {
+    const pad = 20;
+    const colW = Math.min(400, (W - pad * 2 - 200) / 2);
+    const gap = Math.min(260, W - pad * 2 - colW * 2);
+    const L = (W - colW * 2 - gap) / 2, R = L + colW + gap, nw = colW - G_PAD * 2;
+    let y = pad;
+    y += row([['web', L + G_PAD, nw], ['chat', R + G_PAD, nw]], y, 0) + F_GAP;
+    const gh = Math.max(
+      group('Fleet platform', READONLY, L, colW, y, 'fe', 'be', 1),
+      group('AI agent · Cloud Run', COLOR.ai, R, colW, y, 'ch', 'ag', 1),
+    );
+    groups.forEach(g => (g.h = gh));
+    y += gh + F_GAP;
+    const half = (nw - 20) / 2;
+    y += row([['fdb', L + G_PAD, nw], ['adb', R + G_PAD, half], ['llm', R + G_PAD + half + 20, half]], y, 3) + F_GAP;
+    const hb = row([['bus', L + G_PAD, nw]], y, 4);
+    legend = { x: R + G_PAD, y, w: nw, h: 0 };
+    H = y + hb;
+  } else {
+    const pad = 6, laneL = pad + 6, laneR = W - pad - 6;
+    const gx = laneL + 14, gw = laneR - 14 - gx, nx = gx + G_PAD, nw = gw - G_PAD * 2;
+    let y = pad + 8;
+    y += row([['web', nx, nw]], y, 0) + F_GAP;
+    y += group('Fleet platform', READONLY, gx, gw, y, 'fe', 'be', 1) + F_GAP;
+    y += row([['fdb', nx, nw]], y, 3) + F_GAP;
+    y += row([['bus', nx, nw]], y, 4);
+    // the two cross-service lines run down the side lanes; their labels sit in this gap, beside their lane
+    const ws = pillW(pillSigned), wr = pillW(pillRO);
+    const sideBySide = ws + wr + 16 + 24 <= laneR - laneL;
+    const py = y + 18;
+    pills.push({ t: pillSigned, c: SIGNED, x: laneR - 8 - ws, y: py, w: ws });
+    pills.push({ t: pillRO, c: READONLY, x: laneL + 8, y: sideBySide ? py : py + PILL_H + 10, w: wr });
+    y = (sideBySide ? py + PILL_H : py + PILL_H * 2 + 10) + 18;
+    y += row([['chat', nx, nw]], y, 5) + F_GAP;
+    y += group('AI agent · Cloud Run', COLOR.ai, gx, gw, y, 'ch', 'ag', 6) + F_GAP;
+    // the side lanes end at the agent, so this last row can use the container's full width
+    const half = (gw - 14) / 2;
+    y += row([['adb', gx, half], ['llm', gx + half + 14, half]], y, 8) + 30;
+    legend = { x: gx, y, w: gw, h: 0 };
+    H = y;
+    lanes = [laneL, laneR];
+  }
+
+  // ---- edges
+  type Kind = 'plain' | 'signed' | 'ro';
+  const edges: { pts: Pt[]; kind: Kind; color: string; stage: number }[] = [];
+  const cx = (b: Box) => b.x + b.w / 2, cy = (b: Box) => b.y + b.h / 2, bot = (b: Box) => b.y + b.h, right = (b: Box) => b.x + b.w;
+  /** A line entering a container from above keeps clear of the container's title. */
+  const entryX = (g: { x: number; t: string }, a: Box, b: Box) => {
+    const clear = g.x + G_PAD + textW(g.t, T_FONT) + 16;
+    return Math.min(Math.max(cx(b), clear), Math.min(right(a), right(b)) - 20);
+  };
+  const down = (a: string, b: string, x?: number) => { const A = B(a), Bb = B(b), X = x ?? cx(Bb); edges.push({ pts: [[X, bot(A)], [X, Bb.y]], kind: 'plain', color: COLOR[Bb.n.l], stage: Bb.stage }); };
+  const [gFleet, gAgent] = groups;
+  down('web', 'fe', entryX(gFleet, B('web'), B('fe')));
+  down('fe', 'be');
+  down('be', 'fdb');
+  edges.push({ pts: [[cx(B('fdb')), B('bus').y], [cx(B('fdb')), bot(B('fdb'))]], kind: 'plain', color: COLOR.data, stage: 4 });
+  down('chat', 'ch', entryX(gAgent, B('chat'), B('ch')));
+  down('ch', 'ag');
+  down('ag', 'adb', cx(B('adb')));
+  down('ag', 'llm', cx(B('llm')));
+  const be = B('be'), ag = B('ag'), fdb = B('fdb');
+  if (!vertical) {
+    const xm = (gFleet.x + gFleet.w + gAgent.x) / 2;
+    const ys = ag.y + ag.h * 0.36, yd = ag.y + ag.h * 0.74;
+    edges.push({ pts: [[right(be), ys], [ag.x, ys]], kind: 'signed', color: SIGNED, stage: 2 });
+    edges.push({ pts: [[right(fdb), cy(fdb)], [xm, cy(fdb)], [xm, yd], [ag.x, yd]], kind: 'ro', color: READONLY, stage: 3 });
+    const ws = pillW(pillSigned), wr = pillW(pillRO);
+    pills.push({ t: pillSigned, c: SIGNED, x: xm - ws / 2, y: ys - 10 - PILL_H, w: ws });
+    pills.push({ t: pillRO, c: READONLY, x: (right(fdb) + xm) / 2 - wr / 2, y: cy(fdb) + 10, w: wr });
+  } else {
+    const [laneL, laneR] = lanes;
+    edges.push({ pts: [[right(be), cy(be)], [laneR, cy(be)], [laneR, cy(ag)], [right(ag), cy(ag)]], kind: 'signed', color: SIGNED, stage: 2 });
+    edges.push({ pts: [[fdb.x, cy(fdb)], [laneL, cy(fdb)], [laneL, cy(ag)], [ag.x, cy(ag)]], kind: 'ro', color: READONLY, stage: 3 });
+  }
+
+  // ---- legend: the two design decisions, wrapped to the space left for it
+  const glyphW = 34, textX = legend.x + glyphW + 12, maxW = legend.x + legend.w - textX;
+  const items: [Kind, string][] = [
+    ['signed', 'Signed service-to-service requests between the backend and the agent'],
+    ['ro', 'Read-only: the agent reads the fleet database, never writes'],
+  ];
+  let ly = legend.y + 6;
+  let lg = `<text class="dlg__h" x="${legend.x.toFixed(1)}" y="${(ly + 8).toFixed(1)}" dominant-baseline="central">Design decisions</text>`;
+  ly += 16 + 12;
+  for (const [kind, text] of items) {
+    const lines = wrap(text, maxW, L_FONT);
+    const gy = ly + L_LH / 2, gx0 = legend.x, gx1 = legend.x + glyphW;
+    lg += kind === 'signed'
+      ? `<path class="dlg__g dlg__g--s" d="M${gx0 + ARROW} ${gy.toFixed(1)}H${gx1 - ARROW}" /><path class="dlg__a dlg__a--s" d="M${gx0} ${gy.toFixed(1)}l${ARROW} -3.5v7zM${gx1} ${gy.toFixed(1)}l-${ARROW} -3.5v7z" />`
+      : `<path class="dlg__g dlg__g--r" d="M${gx0} ${gy.toFixed(1)}H${gx1 - ARROW}" /><path class="dlg__a dlg__a--r" d="M${gx1} ${gy.toFixed(1)}l-${ARROW} -3.5v7z" />`;
+    lg += `<text class="dlg__t">${lines.map((ln, j) => `<tspan x="${textX.toFixed(1)}" y="${(ly + L_LH * (j + 0.5)).toFixed(1)}" dominant-baseline="central">${esc(ln)}</tspan>`).join('')}</text>`;
+    ly += lines.length * L_LH + 12;
+  }
+  legend.h = ly - 12 - legend.y;
+  H = Math.max(H, legend.y + legend.h) + (vertical ? 16 : 20);
+
+  // ---- draw
+  const mk = { plain: `dg-arrow-${key}`, signed: `dg-arrow-${key}-s`, ro: `dg-arrow-${key}-r` };
+  const defs = `<defs>${markerSvg(mk.plain, 'da')}${markerSvg(mk.signed, 'da da--s')}${markerSvg(mk.ro, 'da da--r')}</defs>`;
+  let gsvg = '', esvg = '', psvg = '', nsvg = '', lsvg = '';
+  for (const g of groups) {
+    gsvg += `<g class="dgg" style="--c:${g.c};--d:${g.stage * 120}ms"><rect x="${g.x.toFixed(1)}" y="${g.y.toFixed(1)}" width="${g.w.toFixed(1)}" height="${g.h.toFixed(1)}" rx="18" />`
+      + `<text class="dgg__t" x="${(g.x + G_PAD).toFixed(1)}" y="${(g.y + PAD_Y + T_LH / 2).toFixed(1)}" dominant-baseline="central">${esc(g.t)}</text></g>`;
+  }
+  edges.forEach((e, k) => {
+    const { d, len } = polyPath(e.pts);
+    const delay = `--d:${e.stage * 120 + 200}ms`;
+    if (e.kind === 'ro') esvg += `<path class="de de--ro" d="${d}" marker-end="url(#${mk.ro})" style="${delay}" />`;
+    else esvg += `<path class="de${e.kind === 'signed' ? ' de--signed' : ''}" d="${d}" pathLength="1" ${e.kind === 'signed' ? `marker-start="url(#${mk.signed})" ` : ''}marker-end="url(#${mk[e.kind]})" style="${delay}" />`;
+    if (!motion) return;
+    const begin = e.stage * 0.45 + (k % 2) * 0.2;
+    psvg += packetSvg(d, len, e.color, begin);
+    if (e.kind === 'signed') psvg += packetSvg(d, len, e.color, begin + 1.3, true);
+  });
+  for (const p of pills) {
+    lsvg += `<g class="dpill" style="--c:${p.c}"><rect x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" width="${p.w.toFixed(1)}" height="${PILL_H}" rx="${PILL_H / 2}" />`
+      + `<text x="${(p.x + p.w / 2).toFixed(1)}" y="${(p.y + PILL_H / 2).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${esc(p.t)}</text></g>`;
+  }
+  let i = 0;
+  for (const bx of boxes.values()) nsvg += nodeSvg(bx, bx.stage * 120 + (i++ % 2) * 40);
+  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" width="${W}" height="${H.toFixed(0)}" aria-hidden="true" focusable="false">${defs}${gsvg}<g class="dg__edges">${esvg}</g><g class="dg__packets">${psvg}</g>${nsvg}${lsvg}<g class="dlg">${lg}</g></svg>`;
+}
+
+/** Diagrams drawn by their own layout instead of the stage layout. */
+const CUSTOM: Record<string, (key: string, W: number, motion: boolean) => string> = { fleet: renderFleet };
 
 /** Builds each diagram as it approaches the viewport and plays it only while visible. */
 export function initDiagrams(reduced: boolean) {
@@ -309,13 +528,12 @@ export function initDiagrams(reduced: boolean) {
   const build = (fig: HTMLElement) => {
     if (!fontsReady) { pending.add(fig); return; } // measuring before the fonts load would mis-size the nodes
     const key = fig.dataset.diagram!;
-    const spec = DIAGRAMS[key];
+    const spec = DIAGRAMS[key], custom = CUSTOM[key];
     const canvas = fig.querySelector<HTMLElement>('.dg__canvas')!;
     const w = Math.floor(canvas.clientWidth);
-    if (!spec || w < 120 || state.get(fig) === w) return;
+    if ((!spec && !custom) || w < 120 || state.get(fig) === w) return;
     state.set(fig, w);
-    const vertical = w < spec.stages.length * MIN_COL + 28;
-    canvas.innerHTML = render(key, spec, w, vertical, !reduced);
+    canvas.innerHTML = custom ? custom(key, w, !reduced) : render(key, spec, w, w < spec.stages.length * MIN_COL + 28, !reduced);
     const svg = canvas.querySelector('svg')!;
     if (!fig.classList.contains('is-live')) svg.pauseAnimations?.();
   };

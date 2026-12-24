@@ -174,6 +174,7 @@ img { max-width: 100%; display: block; }
   .fstack { animation: fs-float 8s ease-in-out infinite; }
 }
 @keyframes fs-float { 50% { transform: translateY(-14px); } }
+.fslab--wide { grid-template-columns: repeat(5, 1fr); gap: 9% 5%; padding: 9% 8%; } /* layers with more than 8 skills stay at two rows */
 .fslab {
   position: absolute; left: 20%; top: 22%; width: 60%; height: 56%;
   display: grid; grid-template-columns: repeat(4, 1fr); align-content: center; gap: 9% 7%; padding: 9% 10%;
@@ -549,7 +550,24 @@ img { max-width: 100%; display: block; }
 .dg.is-in .de { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 1.1s var(--out) var(--d), opacity .4s var(--d); }
 .dg.is-in .dn, .dg.is-in .db { opacity: 1; transform: none; transition: opacity .7s var(--out) var(--d), transform .8s var(--out) var(--d); }
 .dg.is-live .dg__packets { opacity: 1; transition: opacity .6s 1.2s; }
-@media (prefers-reduced-motion: reduce) { .dn, .db { opacity: 1; transform: none; } .de { stroke-dashoffset: 0; opacity: 1; } }
+/* containers, highlighted connectors, edge labels and the legend (fleet diagram) */
+.dgg rect { fill: color-mix(in srgb, var(--c) 6%, transparent); stroke: color-mix(in srgb, var(--c) 42%, transparent); stroke-width: 1.2; }
+.dgg__t { font: 650 14px/1 var(--font); fill: var(--c-text); }
+.de--signed { stroke: color-mix(in srgb, #A78BFA 80%, transparent); stroke-width: 1.8; }
+.de--ro { stroke: color-mix(in srgb, #34D399 75%, transparent); stroke-width: 1.6; stroke-dasharray: 6 5; stroke-dashoffset: 0; }
+.da--s path, .dlg__a--s { fill: #A78BFA; }
+.da--r path, .dlg__a--r { fill: #34D399; }
+.dpill rect { fill: color-mix(in srgb, var(--c) 14%, var(--dg-node)); stroke: color-mix(in srgb, var(--c) 60%, transparent); stroke-width: 1.1; }
+.dpill text { font: 500 12px/1 var(--mono); letter-spacing: .04em; fill: var(--c-text); }
+.dlg__h { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; fill: var(--faint); }
+.dlg__t { font: 450 13px/1 var(--font); fill: var(--muted); }
+.dlg__g { fill: none; stroke-width: 1.8; }
+.dlg__g--s { stroke: #A78BFA; }
+.dlg__g--r { stroke: #34D399; stroke-dasharray: 6 5; }
+.dgg, .dpill, .dlg { opacity: 0; }
+.dg.is-in .dgg, .dg.is-in .dpill, .dg.is-in .dlg { opacity: 1; transition: opacity .7s var(--out) var(--d, .2s); }
+.dg.is-in .dpill, .dg.is-in .dlg { transition-delay: .9s; }
+@media (prefers-reduced-motion: reduce) { .dn, .db, .dgg, .dpill, .dlg { opacity: 1; transform: none; } .de { stroke-dashoffset: 0; opacity: 1; } }
 @media (max-width: 900px) {
   .show__text { grid-template-columns: 1fr; }
 }
@@ -632,6 +650,25 @@ img { max-width: 100%; display: block; }
   .deg { grid-template-columns: 1fr; }
   .certs ul { grid-template-columns: 1fr; }
 }
+
+/* ---------- WhatsApp ---------- */
+[hidden] { display: none !important; }
+.btn--wa { margin-top: 28px; background: #25D366; color: #052E16; box-shadow: 0 12px 30px -12px rgba(37, 211, 102, .7), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn--wa:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -12px rgba(37, 211, 102, .85), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn--wa svg, .wa-fab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.btn--wa svg path + path, .wa-fab svg path + path { fill: currentColor; stroke: none; }
+.wa-fab {
+  position: fixed; z-index: 40; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+  background: #25D366; color: #052E16; box-shadow: 0 14px 34px -10px rgba(37, 211, 102, .75), 0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.35);
+  opacity: 0; visibility: hidden; transform: translateY(16px) scale(.9);
+  transition: opacity .35s var(--out), transform .45s var(--out), visibility 0s .45s, box-shadow .25s;
+}
+.wa-fab svg { width: 26px; height: 26px; }
+.wa-fab.is-shown { opacity: 1; visibility: visible; transform: none; transition: opacity .35s var(--out), transform .45s var(--out), visibility 0s, box-shadow .25s; }
+.wa-fab:hover { transform: translateY(-3px); box-shadow: 0 20px 44px -10px rgba(37, 211, 102, .9), 0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.35); }
+.wa-fab:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .wa-fab, .wa-fab.is-shown { transition: none; transform: none; } }
 
 /* ---------- contact ---------- */
 .contact .display--xl { margin-top: 26px; }

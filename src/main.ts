@@ -4,6 +4,7 @@ import './styles.css';
 import { cssView, initHero } from './hero/ui';
 import { initContact } from './contact';
 import { initDiagrams } from './diagrams';
+import { initWhatsApp } from './whatsapp';
 
 const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -107,6 +108,7 @@ dialog.addEventListener('close', () => opener?.focus());
 
 /* ---------- contact + diagrams ---------- */
 initContact();
+initWhatsApp();
 initDiagrams(reduced);
 
 /* ---------- hero: CSS stack now, WebGL when the browser is ready ---------- */

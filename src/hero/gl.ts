@@ -175,7 +175,7 @@ export function mountGL(o: GLOptions): HeroView & { destroy(): void } {
     const mChip = chipMat.clone();
     fadeBelow(mChip, floorU, 0.3);
     const chips: Mesh[] = [];
-    const per = layer.skills.length, cols = Math.min(per, 4);
+    const per = layer.skills.length, cols = per > 8 ? Math.ceil(per / 2) : Math.min(per, 4); // two rows at most
     layer.skills.forEach((_, k) => {
       const row = Math.floor(k / cols), col = k % cols;
       const rowCount = Math.min(cols, per - row * cols);

@@ -86,7 +86,7 @@
         <div class="fstack" aria-hidden="true">
           <div class="fstack__world">
             <div class="fslab" data-layer="cloud"    style="--c:#FBBF24;--i:0"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-            <div class="fslab" data-layer="ai"       style="--c:#F472B6;--i:1"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="fslab fslab--wide" data-layer="ai"       style="--c:#F472B6;--i:1"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <div class="fslab" data-layer="data"     style="--c:#34D399;--i:2"><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <div class="fslab" data-layer="backend"  style="--c:#A78BFA;--i:3"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <div class="fslab" data-layer="frontend" style="--c:#38BDF8;--i:4"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -100,7 +100,7 @@
           <button class="lbl" type="button" data-layer="frontend" style="--c:#38BDF8;--i:0"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Frontend</span><span class="lbl__count">7 skills</span></button>
           <button class="lbl" type="button" data-layer="backend"  style="--c:#A78BFA;--i:1"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Backend</span><span class="lbl__count">7 skills</span></button>
           <button class="lbl" type="button" data-layer="data"     style="--c:#34D399;--i:2"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Data</span><span class="lbl__count">6 skills</span></button>
-          <button class="lbl" type="button" data-layer="ai"       style="--c:#F472B6;--i:3"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">AI / LLM</span><span class="lbl__count">8 skills</span></button>
+          <button class="lbl" type="button" data-layer="ai"       style="--c:#F472B6;--i:3"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">AI / LLM</span><span class="lbl__count">10 skills</span></button>
           <button class="lbl" type="button" data-layer="cloud"    style="--c:#FBBF24;--i:4"><span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">Cloud / DevOps</span><span class="lbl__count">6 skills</span></button>
         </div>
 
@@ -145,7 +145,7 @@
         <h3>Frontend</h3><p>React, TypeScript, Next.js, performance optimisation, accessibility (WCAG), real-time collaboration, Tailwind CSS.</p>
         <h3>Backend</h3><p>Node.js, Python, API gateways (REST and GraphQL), microservices, RBAC and SSO, Stripe billing, audit logging.</p>
         <h3>Data</h3><p>PostgreSQL, MongoDB, governed search, Elasticsearch, Redis, BigQuery.</p>
-        <h3>AI / LLM</h3><p>RAG pipelines, OpenAI API, AI agents, LangGraph and LangChain, NLP, Google Document AI, Vision, Video and Speech AI, prompt engineering.</p>
+        <h3>AI / LLM</h3><p>RAG pipelines, OpenAI API, AI agents, Claude, Gemini, LangGraph and LangChain, NLP, Google Document AI, Vision, Video and Speech AI, prompt engineering.</p>
         <h3>Cloud / DevOps</h3><p>GCP, Docker and Kubernetes, CI/CD with Jenkins and GitHub Actions, Cloud Run, Terraform, AWS.</p>
       </div>
     </section>
@@ -230,9 +230,35 @@
         </header>
 
         <div class="showcase">
-          <article class="show show--feature" style="--c:#F472B6">
+          <article class="show show--feature" style="--c:#FBBF24">
             <div class="show__text">
               <div class="show__title"><span class="show__idx" data-n="01" aria-hidden="true"></span>
+              <p class="show__where reveal">Private client · Italy · Mar 2026 – Present</p>
+              <h3 class="show__name reveal">AI Agent for Fleet Monitoring</h3>
+              <p class="show__kind reveal">Full stack, AI agent and cloud deployments</p></div>
+              <div class="show__more"><p class="show__sum reveal">I work on the full stack, the AI agent and cloud deployments for a fleet management platform. Users can ask the agent from the web app, Telegram or WhatsApp.</p>
+              <ul class="tags reveal"><li>AI agents</li><li>Claude</li><li>Gemini</li><li>React</li><li>Node.js</li><li>Cloud Run</li></ul>
+              <button class="show__open reveal" type="button" data-detail="d-fleet">Context, role and design <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+            </div>
+            <figure class="dg reveal" data-diagram="fleet">
+              <div class="dg__canvas" role="img" aria-label="AI Agent for Fleet Monitoring architecture, simplified. Users reach the Fleet platform from a web browser: a React frontend with the AI agent screen and settings, and a Node.js backend for login, roles and the agent API. Buses and routers send GPS and status to the fleet database, which holds fleet, users and devices. The same users can message the AI agent from Telegram or WhatsApp; the agent runs on Cloud Run, receives the messages through webhooks, keeps chats and links in its own database and uses Claude and Gemini. The backend and the agent talk through signed requests, and the agent has read-only access to the fleet database: it reads, never writes."></div>
+              <figcaption></figcaption>
+            </figure>
+            <template id="d-fleet">
+              <p class="pd__where">Private client, Italy · Mar 2026 – Present</p><h2 class="pd__name">AI Agent for Fleet Monitoring</h2><p class="pd__kind">Full stack, AI agent and cloud deployments</p>
+              <dl class="pd__grid">
+                <div><dt>Context</dt><dd>A fleet management platform for a private client in Italy, where I work remotely as a freelance engineer. Users can ask the AI agent from the web app, Telegram or WhatsApp. The client and project details are confidential.</dd></div>
+                <div><dt>My role</dt><dd>I work across the full stack (React frontend, Node.js backend for login, roles and the agent API), the AI agent itself and its cloud deployments on Cloud Run, with Telegram and WhatsApp webhooks and its own database for chats and links.</dd></div>
+                <div><dt>Design decisions</dt><dd>The backend and the agent are separate services that talk only through signed requests. The agent has read-only access to the fleet database: it can read fleet, user and device data but never writes to it.</dd></div>
+                <div><dt>Stack</dt><dd><ul class="tags"><li>React</li><li>Node.js</li><li>AI agents</li><li>Claude</li><li>Gemini</li><li>Cloud Run</li><li>Telegram &amp; WhatsApp webhooks</li></ul></dd></div>
+                <div><dt>Status</dt><dd>In progress since March 2026.</dd></div>
+              </dl>
+            </template>
+          </article>
+
+          <article class="show show--feature" style="--c:#F472B6">
+            <div class="show__text">
+              <div class="show__title"><span class="show__idx" data-n="02" aria-hidden="true"></span>
               <p class="show__where reveal">Aretec Inc · Flagship</p>
               <h3 class="show__name reveal">diSearch</h3>
               <p class="show__kind reveal">AI enterprise search platform</p></div>
@@ -257,7 +283,7 @@
 
           <article class="show" style="--c:#A78BFA">
             <div class="show__text">
-              <div class="show__title"><span class="show__idx" data-n="02" aria-hidden="true"></span>
+              <div class="show__title"><span class="show__idx" data-n="03" aria-hidden="true"></span>
               <p class="show__where reveal">Aretec Inc</p>
               <h3 class="show__name reveal">PensDown</h3>
               <p class="show__kind reveal">AI document generation platform</p></div>
@@ -282,7 +308,7 @@
 
           <article class="show" style="--c:#34D399">
             <div class="show__text">
-              <div class="show__title"><span class="show__idx" data-n="03" aria-hidden="true"></span>
+              <div class="show__title"><span class="show__idx" data-n="04" aria-hidden="true"></span>
               <p class="show__where reveal">Aretec Inc</p>
               <h3 class="show__name reveal">Context</h3>
               <p class="show__kind reveal">Multi-modal AI extraction platform</p></div>
@@ -307,7 +333,7 @@
 
           <article class="show" style="--c:#FBBF24">
             <div class="show__text">
-              <div class="show__title"><span class="show__idx" data-n="04" aria-hidden="true"></span>
+              <div class="show__title"><span class="show__idx" data-n="05" aria-hidden="true"></span>
               <p class="show__where reveal">Aretec Inc · US federal</p>
               <h3 class="show__name reveal">EvalAI</h3>
               <p class="show__kind reveal">Proposal evaluation platform</p></div>
@@ -332,7 +358,7 @@
 
           <article class="show" style="--c:#38BDF8">
             <div class="show__text">
-              <div class="show__title"><span class="show__idx" data-n="05" aria-hidden="true"></span>
+              <div class="show__title"><span class="show__idx" data-n="06" aria-hidden="true"></span>
               <p class="show__where reveal">Aretec Inc · UN World Food Programme</p>
               <h3 class="show__name reveal">WFP evidence retrieval</h3>
               <p class="show__kind reveal">NLP evaluation-synthesis application</p></div>
@@ -357,7 +383,7 @@
 
           <article class="show" style="--c:#F472B6">
             <div class="show__text">
-              <div class="show__title"><span class="show__idx" data-n="06" aria-hidden="true"></span>
+              <div class="show__title"><span class="show__idx" data-n="07" aria-hidden="true"></span>
               <p class="show__where reveal">Freelance · Upwork</p>
               <h3 class="show__name reveal">Jakmet AI</h3>
               <p class="show__kind reveal">LLM file-chat application</p></div>
@@ -422,6 +448,7 @@
             <h3>Senior Software Engineer <span>(Full Stack, Cloud &amp; AI)</span></h3>
             <p class="role__org">Private client, mobility sector (Italy) · Remote, freelance</p>
             <ul>
+              <li>Fleet management: AI agents, full stack development and cloud deployments.</li>
               <li>Building LLM-powered AI agents and agent workflows using Python, Node.js, TypeScript and LLM APIs on GCP.</li>
               <li>Developing the backend services and APIs that connect the agents to the client's systems and data, with infrastructure provisioned in Terraform.</li>
               <li>Working directly with client stakeholders, owning requirements, architecture, development and deployment.</li>
@@ -518,6 +545,8 @@
               <li><a href="https://www.linkedin.com/in/myasirkhan575" target="_blank" rel="noopener"><span>LinkedIn</span>in/myasirkhan575 <span class="sr-only">(opens in a new tab)</span></a></li>
               <li><a href="https://github.com/myasir-khan" target="_blank" rel="noopener"><span>GitHub</span>myasir-khan <span class="sr-only">(opens in a new tab)</span></a></li>
             </ul>
+            <!-- Shown only when WHATSAPP_NUMBER is set in src/config.ts -->
+            <a class="btn btn--wa reveal" id="waContact" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/><path d="M9.2 8.6c.2-.4.5-.4.8-.4h.4c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .5-.1.7l-.5.6c.6 1.2 1.6 2.1 2.8 2.7l.6-.6c.2-.2.4-.2.7-.1l1.4.6c.2.1.4.3.4.5v.4c0 .3-.1.6-.4.8-.6.5-1.5.6-2.3.3a8.6 8.6 0 0 1-4.7-4.6c-.4-.9-.4-2 .3-2.7Z"/></svg><span>Message me on WhatsApp</span><span class="sr-only">(opens WhatsApp)</span></a>
           </div>
 
           <form class="form slab reveal" id="contactForm" style="--c:#A78BFA" novalidate>
@@ -559,10 +588,13 @@
     </section>
   </main>
 
+  <!-- Floating WhatsApp button: shown only when WHATSAPP_NUMBER is set in src/config.ts -->
+  <a class="wa-fab" id="waFab" href="#" target="_blank" rel="noopener" aria-label="Message me on WhatsApp (opens WhatsApp)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/><path d="M9.2 8.6c.2-.4.5-.4.8-.4h.4c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .5-.1.7l-.5.6c.6 1.2 1.6 2.1 2.8 2.7l.6-.6c.2-.2.4-.2.7-.1l1.4.6c.2.1.4.3.4.5v.4c0 .3-.1.6-.4.8-.6.5-1.5.6-2.3.3a8.6 8.6 0 0 1-4.7-4.6c-.4-.9-.4-2 .3-2.7Z"/></svg></a>
+
   <footer class="footer">
     <div class="wrap footer__inner">
       <p>© 2026 Yasir Khan</p>
-      <p>Built with Three.js and GSAP</p>
+      <p></p>
     </div>
   </footer>
 
